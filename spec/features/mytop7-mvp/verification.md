@@ -54,3 +54,9 @@ Deployment is not completion of the full MVP. Live OAuth/phone verification,
 paid membership provisioning, public consent/publication operations and the API
 host release remain launch gates. Source branches are pushed but main integration
 and cleanup remain pending audited WB recovery of a historical receipt conflict.
+
+Live cache follow-up: Cloudflare initially overrode browser max-age to its default
+14400 seconds on cached responses. Both Top7 zones now have `browser_cache_ttl=0`
+(respect existing headers), confirmed by the settings API on 5 September 2026.
+Subsequent live responses preserve `max-age=0, s-maxage=180`. A cold HEAD response
+is intentionally not stored; GET is the cache-populating request.
