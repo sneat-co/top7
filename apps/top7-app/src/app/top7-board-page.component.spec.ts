@@ -4,7 +4,10 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { getStandardSneatProviders, provideAppInfo } from '@sneat/app';
 import type { SneatApp } from '@sneat/core';
 import { SneatUserService } from '@sneat/auth-core';
-import { CONTACTS_SELECTOR } from '@sneat/extension-contactus-contract';
+import {
+  CONTACTS_SELECTOR,
+  IContactRef,
+} from '@sneat/extension-contactus-contract';
 import { SpaceComponentBaseParams } from '@sneat/space-components';
 import {
   Top7Board,
@@ -27,10 +30,17 @@ interface Draft {
 }
 
 interface BoardHarness {
-  board: { (): Top7Board | undefined };
+  board: {
+    (): Top7Board | undefined;
+    set(value: Top7Board | undefined): void;
+  };
   draft: { (): Draft | undefined; set(value: Draft | undefined): void };
   error: { (): string | undefined };
   save(): Promise<void>;
+  editSeat(slot: Top7Board['slots'][number]): Promise<void>;
+  retry(): Promise<void>;
+  remove(slot: Top7Board['slots'][number]): Promise<void>;
+  eligibilityMessage(eligibility: Top7Board['eligibility']): string;
   draftChanged(): void;
   onUserIdChanged(): void;
   resetVisibleState(): void;
@@ -54,12 +64,14 @@ describe('Top7BoardPageComponent state boundaries', () => {
     nominate: ReturnType<typeof vi.fn>;
     remove: ReturnType<typeof vi.fn>;
   };
+  let selectContacts: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     sessionStorage.clear();
     user.currentUserID = 'user-1';
     boardResponse = new ReplaySubject<Top7Board>(1);
     nominateResponse = new Subject<void>();
+    selectContacts = vi.fn();
     api = {
       getBoard: vi.fn(() => boardResponse),
       nominate: vi.fn(() => nominateResponse),
@@ -84,7 +96,7 @@ describe('Top7BoardPageComponent state boundaries', () => {
         SpaceComponentBaseParams,
         {
           provide: CONTACTS_SELECTOR,
-          useValue: { selectMultipleContacts: vi.fn() },
+          useValue: { selectMultipleContacts: selectContacts },
         },
       ],
     }).overrideComponent(Top7BoardPageComponent, {
@@ -163,5 +175,102 @@ describe('Top7BoardPageComponent state boundaries', () => {
     component.onUserIdChanged();
     boardResponse.next(emptyBoard);
     expect(component.board()).toBeUndefined();
+  });
+
+  it('starts a replacement with blank testimonial fields for a new person', async () => {
+    const component = await create();
+    const nomination = {
+      id: 'nomination-1',
+      contactID: 'contact-1',
+      displayName: 'Ada Lovelace',
+      reason: 'Created the first compiler.',
+      relationship: 'Colleague',
+      tags: ['engineering'],
+    };
+    selectContacts.mockResolvedValue([
+      { id: 'contact-2', title: 'Grace Hopper' } satisfies IContactRef,
+    ]);
+    await component.editSeat({ seat: 1, nomination });
+    expect(component.draft()).toMatchObject({
+      contactID: 'contact-2',
+      reason: '',
+      relationship: '',
+      tagsText: '',
+    });
+  });
+
+  it('keeps the newest board when overlapping refreshes finish out of order', async () => {
+    const firstRefresh = new Subject<Top7Board>();
+    const latestRefresh = new Subject<Top7Board>();
+    api.getBoard
+      .mockReturnValueOnce(boardResponse)
+      .mockReturnValueOnce(firstRefresh)
+      .mockReturnValueOnce(latestRefresh);
+    const component = await create();
+    const first = component.retry();
+    const latest = component.retry();
+    const latestBoard = {
+      ...emptyBoard,
+      slots: [
+        {
+          seat: 1,
+          nomination: {
+            id: 'latest',
+            contactID: 'contact-2',
+            displayName: 'Grace Hopper',
+            reason: 'Made computing clearer.',
+          },
+        },
+      ],
+    };
+    latestRefresh.next(latestBoard);
+    latestRefresh.complete();
+    await latest;
+    firstRefresh.next(emptyBoard);
+    firstRefresh.complete();
+    await first;
+    expect(component.board()?.slots[0]?.nomination?.id).toBe('latest');
+  });
+
+  it('maps the exact backend phone eligibility fixture to verification UX', async () => {
+    const component = await create();
+    const eligibility = {
+      canNominate: false,
+      reason: 'phone_verification_required',
+      phoneVerified: false,
+      membershipActive: true,
+      paidUntil: '2027-09-05T00:00:00Z',
+    };
+    boardResponse.next({ ...emptyBoard, eligibility });
+    await vi.waitFor(() =>
+      expect(component.board()?.eligibility).toEqual(eligibility),
+    );
+    expect(component.eligibilityMessage(eligibility)).toBe(
+      'Verify your phone number before creating a nomination.',
+    );
+  });
+
+  it('withdraws a nomination from the board bound Space', async () => {
+    const component = await create();
+    const slot = {
+      seat: 1,
+      nomination: {
+        id: 'nomination-1',
+        contactID: 'contact-1',
+        displayName: 'Test recipient',
+        reason: 'A meaningful test reason.',
+      },
+    };
+    component.board.set({
+      ...emptyBoard,
+      boundSpaceID: 'original-space',
+      slots: [slot],
+    });
+    void component.remove(slot);
+    expect(api.remove).toHaveBeenCalledWith({
+      spaceID: 'original-space',
+      seat: 1,
+      expectedNominationID: 'nomination-1',
+    });
   });
 });

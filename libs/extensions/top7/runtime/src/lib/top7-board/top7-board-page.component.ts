@@ -108,15 +108,26 @@ export class Top7BoardPageComponent extends SpacePageBaseComponent {
     return !boundSpaceID || boundSpaceID === this.$spaceID();
   });
   private generation = 0;
+  private boardRequestSequence = 0;
 
   protected override onSpaceIdChanged(): void {
-    this.resetVisibleState();
-    const spaceID = this.$spaceID();
-    if (spaceID) void this.loadBoard(spaceID);
+    if (!this.board) {
+      queueMicrotask(() => this.activateCurrentContext());
+      return;
+    }
+    this.activateCurrentContext();
   }
 
   protected override onUserIdChanged(): void {
     super.onUserIdChanged();
+    if (!this.board) {
+      queueMicrotask(() => this.activateCurrentContext());
+      return;
+    }
+    this.activateCurrentContext();
+  }
+
+  private activateCurrentContext(): void {
     this.resetVisibleState();
     const spaceID = this.$spaceID();
     if (spaceID && this.currentUserId) void this.loadBoard(spaceID);
@@ -130,6 +141,17 @@ export class Top7BoardPageComponent extends SpacePageBaseComponent {
   protected startPhoneVerification(): void {
     this.analytics.logEvent('phone_verification_start');
     this.showPhoneVerification.set(true);
+  }
+
+  protected eligibilityMessage(eligibility: Top7Board['eligibility']): string {
+    switch (eligibility.reason) {
+      case 'phone_verification_required':
+        return 'Verify your phone number before creating a nomination.';
+      case 'paid_membership_required':
+        return 'An active €7/year membership is required. Membership checkout is coming soon.';
+      default:
+        return 'The server could not confirm your nomination eligibility.';
+    }
   }
 
   protected async editSeat(slot: Top7Slot): Promise<void> {
@@ -161,6 +183,12 @@ export class Top7BoardPageComponent extends SpacePageBaseComponent {
         okButtonLabel: 'Choose',
       });
       if (context !== this.contextKey()) return;
+      if (picked && picked.length > 1) {
+        this.error.set(
+          'Choose exactly one person for this seat, then try again.',
+        );
+        return;
+      }
       const contact = picked?.[0];
       if (contact) {
         this.analytics.logEvent('contact_selected', { seat: slot.seat });
@@ -252,7 +280,7 @@ export class Top7BoardPageComponent extends SpacePageBaseComponent {
   }
 
   protected async remove(slot: Top7Slot): Promise<void> {
-    const spaceID = this.$spaceID();
+    const spaceID = this.board()?.boundSpaceID || this.$spaceID();
     const nominationID = slot.nomination?.id;
     if (
       !spaceID ||
@@ -286,6 +314,7 @@ export class Top7BoardPageComponent extends SpacePageBaseComponent {
 
   private async loadBoard(spaceID: string, refresh = false): Promise<void> {
     const context = this.contextKey();
+    const requestSequence = ++this.boardRequestSequence;
     if (refresh) {
       this.refreshing.set(true);
     } else {
@@ -294,7 +323,11 @@ export class Top7BoardPageComponent extends SpacePageBaseComponent {
     this.error.set(undefined);
     try {
       const response = await firstValueFrom(this.top7.getBoard(spaceID));
-      if (context !== this.contextKey()) return;
+      if (
+        context !== this.contextKey() ||
+        requestSequence !== this.boardRequestSequence
+      )
+        return;
       const bySeat = new Map(response.slots.map((slot) => [slot.seat, slot]));
       this.board.set({
         ...response,
@@ -304,9 +337,16 @@ export class Top7BoardPageComponent extends SpacePageBaseComponent {
         ),
       });
     } catch (error) {
-      if (context === this.contextKey()) this.error.set(this.loadError(error));
+      if (
+        context === this.contextKey() &&
+        requestSequence === this.boardRequestSequence
+      )
+        this.error.set(this.loadError(error));
     } finally {
-      if (context === this.contextKey()) {
+      if (
+        context === this.contextKey() &&
+        requestSequence === this.boardRequestSequence
+      ) {
         this.loading.set(false);
         this.refreshing.set(false);
       }
@@ -318,14 +358,15 @@ export class Top7BoardPageComponent extends SpacePageBaseComponent {
     current: Top7Nomination | undefined,
     contact: IContactRef,
   ): void {
+    const retained = current?.contactID === contact.id ? current : undefined;
     const draft: NominationDraft = {
       seat,
       expectedNominationID: current?.id ?? null,
       contactID: contact.id,
       displayName: contact.title,
-      reason: current?.reason ?? '',
-      relationship: current?.relationship ?? '',
-      tagsText: current?.tags?.join(', ') ?? '',
+      reason: retained?.reason ?? '',
+      relationship: retained?.relationship ?? '',
+      tagsText: retained?.tags?.join(', ') ?? '',
     };
     this.draft.set(draft);
     this.storeDraft(draft);

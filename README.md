@@ -94,3 +94,20 @@ pnpm exec nx run-many -t lint test build
 
 See the [extension standards](https://github.com/sneat-co/sneat-libs/tree/main/docs/extension-standards)
 for dependency rules and release sequencing.
+
+## Top 7 browser integration
+
+The primary Playwright journey requires the local Auth and Firestore emulators
+for `demo-local-sneat-app` and the real Sneat API host at
+`https://sneat-api.dev.localhost:4317`. It signs in through the shared password
+form, creates and reloads a nomination, replaces it, removes it, and verifies
+the persisted nomination history and private member ledger.
+
+```sh
+TOP7_EMULATOR_E2E=1 E2E_PORT=4427 \
+NODE_EXTRA_CA_CERTS="$HOME/Library/Application Support/workbench/localhost-tls/localhost-root-ca.pem" \
+pnpm exec playwright test \
+  --config apps/top7-app-e2e/playwright.config.ts \
+  apps/top7-app-e2e/src/nomination.integration.spec.ts \
+  --project=chromium
+```

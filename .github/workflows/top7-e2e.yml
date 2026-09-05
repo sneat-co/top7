@@ -1,0 +1,46 @@
+name: Top7 browser E2E
+
+on:
+  pull_request:
+    paths:
+      - apps/**
+      - libs/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - nx.json
+      - .github/workflows/top7-e2e.yml
+  push:
+    branches: [main]
+    paths:
+      - apps/**
+      - libs/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - nx.json
+      - .github/workflows/top7-e2e.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: top7-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-smoke:
+    name: Chromium app boot and cold link
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test --config apps/top7-app-e2e/playwright.config.ts apps/top7-app-e2e/src/smoke.spec.ts --project=chromium

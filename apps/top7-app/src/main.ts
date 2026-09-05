@@ -7,6 +7,7 @@ import {
   provideRolesByType,
 } from '@sneat/app';
 import type { SneatApp } from '@sneat/core';
+import { ClassName } from '@sneat/ui';
 import { authRoutes } from '@sneat/auth-ui';
 import { provideContactus } from '@sneat/extension-contactus';
 import { CONTACTS_SELECTOR } from '@sneat/extension-contactus-contract';
@@ -24,6 +25,7 @@ bootstrapApplication(App, {
     ContactsSelectorService,
     ContactSelectorAdapter,
     { provide: CONTACTS_SELECTOR, useExisting: ContactSelectorAdapter },
+    { provide: ClassName, useValue: 'Top7App' },
     // `as SneatApp`: the template's placeholder appId isn't in @sneat/core's
     // SneatApp union yet. Remove the cast once @sneat/core allows any string
     // (or once the renamed app's id is registered).

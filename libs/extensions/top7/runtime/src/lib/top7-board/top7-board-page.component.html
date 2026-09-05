@@ -44,12 +44,9 @@
           </ion-card-header>
           <ion-card-content>
             <p>
-              {{
-                currentBoard.eligibility.reason ||
-                  'The server could not confirm your nomination eligibility.'
-              }}
+              {{ eligibilityMessage(currentBoard.eligibility) }}
             </p>
-            @if (currentBoard.eligibility.action === 'verify_phone') {
+            @if (currentBoard.eligibility.phoneVerified === false) {
               @if (showPhoneVerification()) {
                 <sneat-phone-verification (verified)="retry()" />
               } @else {

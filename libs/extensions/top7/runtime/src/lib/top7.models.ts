@@ -1,10 +1,9 @@
-export type Top7EligibilityAction =
-  'sign_in' | 'verify_phone' | 'start_membership' | 'contact_support';
-
 export interface Top7Eligibility {
   readonly canNominate: boolean;
   readonly reason?: string;
-  readonly action?: Top7EligibilityAction;
+  readonly phoneVerified?: boolean;
+  readonly membershipActive?: boolean;
+  readonly paidUntil?: string;
 }
 
 export interface Top7Nomination {

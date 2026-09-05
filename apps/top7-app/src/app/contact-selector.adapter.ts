@@ -13,26 +13,24 @@ export class ContactSelectorAdapter implements IContactsSelectorService {
   async selectMultipleContacts(
     props: IContactsSelectorProps,
   ): Promise<readonly IContactRef[] | undefined> {
-    const selected = await this.selector.selectSingleInModal({
+    const selected = await this.selector.selectMultipleContacts({
       componentProps: {
         space: props.space,
         contactType: props.contactType as 'person' | undefined,
-        excludeContacts: props.excludeContactIDs?.map((id) => ({
-          id,
-          space: props.space,
-        })),
+        excludeContactIDs: props.excludeContactIDs,
         okButtonLabel: props.okButtonLabel,
-      },
+      } as unknown as NonNullable<
+        Parameters<
+          ContactsSelectorService['selectMultipleContacts']
+        >[0]['componentProps']
+      >,
       title: props.title || 'Choose one person',
     });
-    if (!selected) return undefined;
-    return [
-      {
-        id: selected.id,
-        title: selected.brief?.title || selected.id,
-        names: selected.brief?.names,
-        roles: selected.brief?.roles,
-      },
-    ];
+    return selected?.map((contact) => ({
+      id: contact.id,
+      title: contact.brief?.title || contact.id,
+      names: contact.brief?.names,
+      roles: contact.brief?.roles,
+    }));
   }
 }

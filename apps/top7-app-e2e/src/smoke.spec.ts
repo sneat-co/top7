@@ -1,9 +1,5 @@
 import { test, expect } from '@playwright/test';
 
-// Smoke scope (per decision): assert the app boots and routes resolve without
-// crashing. Full "renders lists data" needs an authenticated session + seeded
-// space (deferred), so an unauthenticated login redirect is the expected path.
-
 test('app boots and redirects unauthenticated user to login', async ({
   page,
 }) => {
