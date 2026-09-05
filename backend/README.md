@@ -18,19 +18,35 @@ anywhere, no GOPRIVATE needed).
 
 ## What's here
 
-This scaffold ships one placeholder vertical slice, wired end to end, so
-`go build ./...` and `go test ./...` prove the shape works before you write
-anything real:
+This module implements the MyTop7.team nomination lifecycle and HTTP API.
 
 | Package | What it is |
 |---|---|
 | `const4top7` | Extension ID (plain string constant) |
-| `models4top7` | A placeholder DBO + dalgo key builder |
-| `facade4top7` | `Facade` (injected `dal.DB` + ports) and one example command, `CreateExampleItem` |
+| `models4top7` | Space-bounded nomination/history records, global member seat ledger, and approved public projections |
+| `facade4top7` | Transactional create, replace, remove, board, eligibility, and public projection reads |
+| `api4top7` | Authenticated board/write routes and anonymous allowlisted public routes |
 
-**Delete the placeholder as you build real domain logic.** Nothing here is
-product code — it exists to prove the wiring, the way `Home.astro`'s example
-copy in `landings/` does for the frontend.
+The global ledger is `/ext/top7/members/{uid}`. It locks all seven seats in the
+same transaction as `/spaces/{spaceID}/ext/top7/nominations/{id}`, so changing
+Spaces or racing requests cannot create another allowance. Paid entitlement is
+server-owned in that ledger and phone verification comes from the injected
+authentication adapter. There is no client entitlement override. Removal only
+requires authenticated ownership and remains available after expiry or loss of
+Space membership.
+
+Nomination documents are not publicly published; Space members can read them
+under the shared Space rules, while no client can write them. Public reads use
+explicit approved projections below `/ext/top7/` and verify
+that their source nomination is still active and their source member is still
+eligible. Projection writes are intentionally absent from the public API;
+publication remains private by default until a consent-backed admin workflow is
+wired.
+
+The host contact adapter rejects a Contactius person linked to the nominator's
+own UID. Unlinked/manual aliases cannot be proven identical at this boundary;
+claim reconciliation and moderation must close that residual self-nomination
+path before broad public discovery.
 
 ## Adding a real port
 
