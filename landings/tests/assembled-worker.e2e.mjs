@@ -102,15 +102,15 @@ async function startWorker(t, config) {
   child.stdout.on('data', (chunk) => logs.push(chunk.toString()));
   child.stderr.on('data', (chunk) => logs.push(chunk.toString()));
   t.after(async () => {
-    if (child.exitCode !== null) return;
+    if (hasExited(child)) return;
     const exited = once(child, 'exit');
-    process.kill(-child.pid, 'SIGTERM');
+    killProcessGroup(child, 'SIGTERM');
     await Promise.race([
       exited,
       new Promise((resolve) => setTimeout(resolve, 5_000)),
     ]);
-    if (child.exitCode === null) {
-      process.kill(-child.pid, 'SIGKILL');
+    if (!hasExited(child)) {
+      killProcessGroup(child, 'SIGKILL');
       await exited;
     }
   });
@@ -132,6 +132,18 @@ async function startWorker(t, config) {
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
   assert.fail(`Worker ${config} did not start:\n${logs.join('')}`);
+}
+
+function hasExited(child) {
+  return child.exitCode !== null || child.signalCode !== null;
+}
+
+function killProcessGroup(child, signal) {
+  try {
+    process.kill(-child.pid, signal);
+  } catch (error) {
+    if (error?.code !== 'ESRCH') throw error;
+  }
 }
 
 async function availablePort() {
