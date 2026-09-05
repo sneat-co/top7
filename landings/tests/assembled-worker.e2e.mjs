@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import net from 'node:net';
 import test from 'node:test';
 
@@ -84,6 +85,7 @@ async function startWorker(t, config) {
       'exec',
       'wrangler',
       'dev',
+      '--local',
       '--config',
       config,
       '--ip',
@@ -91,11 +93,27 @@ async function startWorker(t, config) {
       '--port',
       String(port),
     ],
-    { cwd: new URL('..', import.meta.url), stdio: ['ignore', 'pipe', 'pipe'] },
+    {
+      cwd: new URL('..', import.meta.url),
+      detached: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    },
   );
   child.stdout.on('data', (chunk) => logs.push(chunk.toString()));
   child.stderr.on('data', (chunk) => logs.push(chunk.toString()));
-  t.after(() => child.kill('SIGTERM'));
+  t.after(async () => {
+    if (child.exitCode !== null) return;
+    const exited = once(child, 'exit');
+    process.kill(-child.pid, 'SIGTERM');
+    await Promise.race([
+      exited,
+      new Promise((resolve) => setTimeout(resolve, 5_000)),
+    ]);
+    if (child.exitCode === null) {
+      process.kill(-child.pid, 'SIGKILL');
+      await exited;
+    }
+  });
 
   const origin = `http://127.0.0.1:${port}`;
   const deadline = Date.now() + workerTimeoutMs;
