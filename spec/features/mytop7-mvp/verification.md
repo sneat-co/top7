@@ -26,3 +26,31 @@ These are local implementation receipts, not evidence that live payment, public 
 5. Publish and consume the approved shared login correction, “Sign in with your Sneat account.” Sneat Libs PR #88 contains the correction and its focused regression; final package and consumer receipts remain required before broad paid-member launch.
 
 Public viewing and receiving recognition do not require paid membership. Nomination management requires eligibility. Existing Space members can read Space-owned nomination text and history; unpublished does not mean visible only to the nominator.
+
+## Public deployment receipt — 5 September 2026
+
+The public sites are deployed on Cloudflare from public source commit
+`0b49f24d4f5d7c52fd77c9e874a28b47fb27b4da`. MyTop7.team also contains the
+validated Ionic artifact from `c6cdb29d9a98f055aac3c403e0e524edcfc04f9e`.
+
+- MyTop7.team Worker deployment: `197ce5eb-7132-48c0-8df0-1222194adf5a`.
+- top7for.me Worker deployment: `08ac327e-29fd-4b73-8a40-7700158c28ba`.
+- Homepage hero: free Pexels photograph by Mike Knibbs, with attribution and
+  source receipt in `landings/assets/third-party-images.md`; no watermarked
+  iStock asset is deployed.
+- Both domains: HTTPS 200, correct branded SSR HTML/canonical, CSS, robots and
+  secondary sitemap verified. MyTop7.team image, methodology and app shell 200.
+- Public HTML headers: `s-maxage=180`, `CDN-Cache-Control: public, max-age=180`.
+- Public DNS resolvers 1.1.1.1 and 8.8.8.8 see MyTop7.team; 1.1.1.1 sees
+  top7for.me. Local negative DNS caching initially required curl `--resolve`
+  against those verified Cloudflare addresses; browser live smoke remains pending.
+- Final Ionic real persisted emulator journey: 1/1 passed (password login,
+  contact selection, save, reload, replace, remove, history and ledger checks).
+  Ionic lint/build and 20 tests passed with Sneat Libs 0.27.13.
+- Public tests: 7/7; both brand builds zero diagnostics; assembled Worker
+  regression 1/1 including app deep links, asset delivery and product boundaries.
+
+Deployment is not completion of the full MVP. Live OAuth/phone verification,
+paid membership provisioning, public consent/publication operations and the API
+host release remain launch gates. Source branches are pushed but main integration
+and cleanup remain pending audited WB recovery of a historical receipt conflict.
