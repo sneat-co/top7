@@ -23,3 +23,5 @@ Analytics reuses the existing consent-aware Google Analytics adapter. Set `GA_ME
 From `landings/`, run `pnpm run build:landing`, then `pnpm exec wrangler dev --config wrangler.jsonc --port 4337 --ip 127.0.0.1` for the proven MyTop7.team Worker path. Use `wrangler.top7forme.jsonc` on another port for top7for.me. Set `PUBLIC_API_ORIGIN` while building when dynamic pages should call a compatible local API. A missing API intentionally renders 503 rather than sample recognition.
 
 `pnpm run build:landing` verifies the SSR build. The full `pnpm build` also assembles the Ionic/Angular app into `dist/client` for the MyTop7.team Worker.
+
+After the full build, run `pnpm run test:assembled`. It starts both Worker configurations on temporary loopback ports and verifies that `/app`, `/login` and `/space/work/top7` return the real Angular shell, every referenced JavaScript and CSS asset loads, app HTML remains `no-store` and `noindex`, unknown routes return 404, and top7for.me rejects professional and application routes.

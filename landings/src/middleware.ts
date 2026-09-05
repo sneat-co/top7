@@ -59,11 +59,20 @@ export const onRequest = defineMiddleware(async ({ request, locals }, next) => {
     const shell = await runtimeEnv.ASSETS.fetch(
       new Request(new URL('/index.app.html', url.origin), request),
     );
+    if (shell.status !== 200) {
+      return new Response('Application temporarily unavailable', {
+        status: 503,
+        headers: {
+          'Cache-Control': 'no-store',
+          'X-Robots-Tag': 'noindex, nofollow',
+        },
+      });
+    }
     const headers = new Headers(shell.headers);
     headers.set('Cache-Control', 'no-store');
     headers.set('X-Robots-Tag', 'noindex, nofollow');
     return new Response(shell.body, {
-      status: shell.status === 404 ? 404 : 200,
+      status: 200,
       headers,
     });
   }

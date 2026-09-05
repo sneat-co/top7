@@ -5,5 +5,11 @@
   "compatibility_flags": ["nodejs_compat"],
   "main": "dist/server/entry.mjs",
   "vars": { "TOP7_PRODUCT": "mytop7", "TOP7_LOCAL_CACHE_TTL_SECONDS": "1" },
-  "assets": { "directory": "./dist/client", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "none" }
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none",
+    "not_found_handling": "none",
+  },
 }

@@ -9,6 +9,7 @@
     "build": "astro check && astro build && pnpm run build:app && node scripts/assemble-app.mjs",
     "build:landing": "astro check && astro build",
     "test": "node --test tests/*.test.mjs",
+    "test:assembled": "node --test tests/assembled-worker.e2e.mjs",
     "build:app": "cd .. && npx nx build top7-app --base-href=/",
     "check": "astro check",
     "preview": "astro preview",
