@@ -7,6 +7,7 @@ import {
   isAppPath,
   isProfessionalPublicPath,
   isPublicPath,
+  isStaticAssetPath,
 } from '../cache-policy.js';
 import { serializeJsonLd } from '../json-ld.js';
 import {
@@ -22,6 +23,10 @@ test('public SSR routes are explicit and app routes stay outside the cache', () 
   assert.equal(isPublicPath('/nominations/nomination-1'), true);
   assert.equal(isPublicPath('/app'), false);
   assert.equal(isPublicPath('/space/private/top7'), false);
+  assert.equal(isStaticAssetPath('/_astro/page.css'), true);
+  assert.equal(isStaticAssetPath('/images/sailing-team-mike-knibbs.jpg'), true);
+  assert.equal(isStaticAssetPath('/index.app.html'), false);
+  assert.equal(isStaticAssetPath('/robots.txt'), false);
 });
 
 test('production TTL stays constitutional while local expiry can be exercised quickly', () => {

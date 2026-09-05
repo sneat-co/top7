@@ -5,6 +5,7 @@ import {
   isAppPath,
   isProfessionalPublicPath,
   isPublicPath,
+  isStaticAssetPath,
 } from '../cache-policy.js';
 import { env } from 'cloudflare:workers';
 
@@ -15,6 +16,9 @@ export const onRequest = defineMiddleware(async ({ request, locals }, next) => {
     TOP7_LOCAL_CACHE_TTL_SECONDS?: string;
     ASSETS?: { fetch(request: Request): Promise<Response> };
   };
+  if (isStaticAssetPath(url.pathname) && runtimeEnv.ASSETS) {
+    return runtimeEnv.ASSETS.fetch(request);
+  }
   if (
     runtimeEnv.TOP7_PRODUCT === 'top7forme' &&
     isProfessionalPublicPath(url.pathname)

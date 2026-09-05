@@ -10,7 +10,7 @@ test(
   'assembled workers serve real app cold links and preserve product boundaries',
   { timeout: 90_000 },
   async (t) => {
-    const myTop7 = await startWorker(t, 'wrangler.build.jsonc');
+    const myTop7 = await startWorker(t, 'wrangler.assembled-test.jsonc');
 
     for (const path of ['/app', '/login', '/space/work/top7']) {
       const response = await fetch(`${myTop7}${path}`);
@@ -34,9 +34,16 @@ test(
     assert.match(unknown.headers.get('x-robots-tag') || '', /noindex/);
 
     const top7ForMe = await startWorker(t, 'wrangler.top7forme.jsonc');
-    const secondaryHome = await fetch(top7ForMe);
+    const secondaryHome = await fetch(
+      `${top7ForMe}/?assembled-test=${Date.now()}`,
+    );
     assert.equal(secondaryHome.status, 200);
-    assert.match(await secondaryHome.text(), /top7for\.me/);
+    const secondaryHtml = await secondaryHome.text();
+    assert.match(secondaryHtml, /top7for\.me/);
+    await assertPublicAssetsLoad(top7ForMe, secondaryHtml);
+    const robots = await fetch(`${top7ForMe}/robots.txt`);
+    assert.equal(robots.status, 200);
+    assert.match(await robots.text(), /Sitemap:/);
 
     for (const path of [
       '/app',
@@ -74,6 +81,23 @@ async function assertShellAssetsLoad(origin, html) {
       path.endsWith('.js') ? /javascript/ : /text\/css/,
     );
   }
+}
+
+async function assertPublicAssetsLoad(origin, html) {
+  const stylesheet = html.match(/href="([^"]+\.css)"/)?.[1];
+  assert.ok(stylesheet, 'public page has a stylesheet');
+  const stylesheetResponse = await fetch(new URL(stylesheet, origin));
+  assert.equal(stylesheetResponse.status, 200, stylesheet);
+  assert.match(
+    stylesheetResponse.headers.get('content-type') || '',
+    /text\/css/,
+  );
+
+  const imageResponse = await fetch(
+    `${origin}/images/sailing-team-mike-knibbs.jpg`,
+  );
+  assert.equal(imageResponse.status, 200);
+  assert.match(imageResponse.headers.get('content-type') || '', /image\/jpeg/);
 }
 
 async function startWorker(t, config) {

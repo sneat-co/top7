@@ -15,10 +15,17 @@ export function isPublicPath(pathname) {
   return (
     PUBLIC_PATHS.has(path) ||
     PUBLIC_PREFIXES.some((prefix) => path.startsWith(prefix)) ||
-    path.startsWith('/_astro/') ||
-    path === '/favicon.svg' ||
     path === '/robots.txt' ||
-    /^\/sitemap.*\.xml$/.test(path)
+    isStaticAssetPath(path)
+  );
+}
+
+export function isStaticAssetPath(pathname) {
+  return (
+    pathname.startsWith('/_astro/') ||
+    pathname.startsWith('/images/') ||
+    pathname === '/favicon.svg' ||
+    /^\/sitemap.*\.xml$/.test(pathname)
   );
 }
 

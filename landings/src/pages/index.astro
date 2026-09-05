@@ -9,19 +9,23 @@ const site = siteIdentity(Astro.request, env.TOP7_PRODUCT as string | undefined)
     <>
       <section class="hero wrap">
         <div class="hero-copy">
-          <p class="eyebrow">Scarce professional recognition</p>
-          <h1>Who are your <em>Top 7?</em></h1>
-          <p class="lede">Give credit to the people who made the greatest professional difference to you. You have seven active nominations. Every seat should mean something.</p>
-          <div class="actions"><a class="button" href="/app">Create your Top 7</a><a class="text-link" href="/methodology">See why seven matters <span aria-hidden="true">→</span></a></div>
-          <p class="price"><strong>€7 a year.</strong> Unlimited changes. Never an eighth seat.</p>
+          <p class="eyebrow">Give credit where credit is due.</p>
+          <h1>Who would you<br />want <em>beside you?</em></h1>
+          <p class="lede">The people you trust. The ones who made a difference. If you could choose only seven, who would be in your Top 7?</p>
+          <div class="actions"><a class="button" href="/app">Choose your seven <span aria-hidden="true">↗</span></a><a class="text-link" href="#why-seven">Why seven matters <span aria-hidden="true">↓</span></a></div>
+          <p class="price"><strong>€7 a year.</strong> Seven seats. Unlimited changes.</p>
         </div>
-        <div class="seat-stage" aria-label="Seven available nomination seats">
-          <div class="stage-copy"><span>Your seven seats</span><strong>0 of 7 chosen</strong></div>
-          <ol class="seats">{[1,2,3,4,5,6,7].map((seat) => <li><span>{seat}</span><div><strong>Who deserves this seat?</strong><small>Choose someone you would work with again.</small></div></li>)}</ol>
-        </div>
+        <figure class="hero-photo">
+          <img src="/images/sailing-team-mike-knibbs.jpg" width="1000" height="750" alt="A sailing team working together aboard a yacht at sea" fetchpriority="high" />
+          <figcaption><strong>Good people make the difference.</strong><span>Photo: <a href="https://www.pexels.com/photo/sailboats-on-the-sea-9847622/" rel="external">Mike Knibbs / Pexels</a></span></figcaption>
+        </figure>
+      </section>
+      <section class="seat-strip wrap" aria-labelledby="seat-strip-title">
+        <div><h2 id="seat-strip-title">Your seven. Every seat means something.</h2><p>Who earned your trust? Who would you choose again?</p></div>
+        <ol aria-label="Seven nomination seats">{[1,2,3,4,5,6,7].map((seat) => <li><span class="visually-hidden">Seat </span>{seat}</li>)}</ol>
       </section>
       <section class="statement"><p>Someone paid to nominate you. <strong>That means something.</strong></p></section>
-      <section class="section wrap split">
+      <section class="section wrap split" id="why-seven">
         <div><p class="eyebrow">A deliberate choice</p><h2>Give credit where credit is due.</h2><p>Unlimited endorsements become background noise. Seven seats force a choice. Each active nomination says: this is one of the people I would choose again.</p></div>
         <div class="principles">
           <article><span>01</span><h3>Seven across everything</h3><p>Seven people in total. There are no extra pools for roles, skills or industries.</p></article>
@@ -34,11 +38,21 @@ const site = siteIdentity(Astro.request, env.TOP7_PRODUCT as string | undefined)
       <section class="final-cta"><div><p class="eyebrow">Who made the difference?</p><h2>Choose the seven people you would want beside you.</h2><a class="button button-light" href="/app">Start your Top 7</a><p>€7/year · unlimited changes · exactly seven active seats</p></div></section>
     </>
   ) : (
+    <>
     <section class="consumer-hero wrap">
       <p class="eyebrow">Top 7 for me</p><h1>What’s your <em>Top 7?</em></h1>
       <p class="lede">Your favourite cities. The books you keep recommending. The tools you would not work without. Choose seven, put them in order, and see what rises when other people do the same.</p>
       <div class="topic-cloud" aria-label="Example Top 7 topics"><span>Cities</span><span>Books</span><span>Wines</span><span>Restaurants</span><span>Movies</span><span>Tools</span><span>Places</span></div>
       <div class="coming"><span>Coming after MyTop7.team</span><p>We’re building the professional recognition experience first.</p><a href="https://mytop7.team">Meet MyTop7.team →</a></div>
     </section>
+    <section class="section wrap split">
+      <div><p class="eyebrow">Personal choices. A bigger picture.</p><h2>Seven picks.<br/>Your perspective.</h2><p>Everyone has a list worth sharing. The places you return to. The stories that stay with you. The things you recommend to a friend.</p></div>
+      <div class="principles">
+        <article><span>01</span><h3>Start with your seven</h3><p>The planned experience starts with a topic and your own ordered list. Your favourites, with your reasons.</p></article>
+        <article><span>02</span><h3>See what people choose</h3><p>Aggregate lists will emerge from individual choices, with a clear explanation of how they are counted.</p></article>
+        <article><span>03</span><h3>Discover another perspective</h3><p>Over time, explore choices from friends, colleagues and different places—where privacy and enough participation allow.</p></article>
+      </div>
+    </section>
+    </>
   )}
 </BaseLayout>

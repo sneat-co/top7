@@ -3,7 +3,6 @@
   "name": "top7-build",
   "compatibility_date": "2026-06-23",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "dist/server/entry.mjs",
   "vars": { "TOP7_PRODUCT": "mytop7", "TOP7_LOCAL_CACHE_TTL_SECONDS": "" },
   "assets": {
     "directory": "./dist/client",
