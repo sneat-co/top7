@@ -1,12 +1,12 @@
 ---
 format: https://specscore.md/feature-specification
-status: Draft
+status: Implementing
 ---
 
 # Feature: MyTop7.team scarce professional recognition
 
 > [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/top7/spec/features/mytop7-mvp?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/top7/spec/features/mytop7-mvp?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/top7/spec/features/mytop7-mvp?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/top7/spec/features/mytop7-mvp?op=request-change) |
-**Status:** Draft
+**Status:** Implementing
 **Source Ideas:** —
 
 ## Summary

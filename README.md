@@ -1,96 +1,53 @@
-# sneat-ext-template
+# Top7
 
-> **DEFAULT: a new extension's contract is created as `libs/<family>/` in
-> [`sneat-co/sneat-ext-contracts`](https://github.com/sneat-co/sneat-ext-contracts)
-> (see its README + the scaffold generator). A standalone `ext-<id>` contract
-> repo, scaffolded from
-> [`sneat-ext-contract-template`](../sneat-ext-contract-template), is used
-> ONLY when that has been explicitly decided by the founder.**
+**MyTop7.team** — Give credit where credit is due.
 
-Starter implementation repository for a Sneat extension. It contains an Nx
-workspace, Angular/Ionic app, and one host-facing runtime package.
+Seven seats for the people you would choose again. Verified paid members get
+seven active professional nominations **in total**, across roles and Spaces.
+Membership is **€7/year**, with **unlimited changes**. Nobody can buy an eighth
+seat or pay to improve their own recognition. Public viewing and receiving a
+nomination are free.
 
-## Repository model
+**top7for.me** is the secondary product: personal Top 7 lists across topics.
+Both public brands share this repository and Astro infrastructure. Its broader
+list and aggregation experience is future scope.
 
-- `<id>` owns the implementation app and `@sneat/extension-<id>` runtime.
-- The public `@sneat/extension-<id>-contract` package defaults to living in
-  `sneat-ext-contracts` (`libs/<id>/`). A standalone `ext-<id>` repo owning it
-  instead is the explicit-decision exception.
+## Product specification
 
-The implementation never copies contract source. It consumes the published
-contract package just as another extension would.
+- [MyTop7.team Feature](spec/features/mytop7-mvp/README.md)
+- [Product, architecture, privacy and future direction](spec/features/mytop7-mvp/architecture.md)
+- [Implementation plan and verification](spec/features/mytop7-mvp/implementation-plan.md)
+- [Shared platform idea](spec/ideas/top7-platform.md)
 
-## Layout
+## Repository
 
-```text
-apps/
-  top7-app/        # Ionic composition root
-  top7-app-e2e/    # Playwright harness
-libs/extensions/top7/
-  runtime/             # @sneat/extension-top7
-landings/               # Astro marketing site (see landings/README.md)
-backend/                # Go domain module (see backend/README.md)
-```
+| Path | Responsibility |
+| --- | --- |
+| `landings/` | Astro SSR public sites, metadata and short-lived public cache |
+| `apps/top7-app/` | Angular/Ionic app composition with existing Sneat account and Contactius |
+| `libs/extensions/top7/runtime/` | Private nomination management UI, extension ID `top7` |
+| `backend/` | Go application logic, transactional seats/history and public projections |
+| `spec/` | Durable SpecScore product decisions and implementation status |
 
-This demo pairs with the exception-path
-[`sneat-ext-contract-template`](../sneat-ext-contract-template)
-repository, which owns
-`@sneat/extension-top7-contract`. A real new extension should default to
-`sneat-ext-contracts` instead — see the banner above.
+The shared HTTPS host lives in `sneat-co/sneat-go/pkg/modules/top7` and binds
+Firebase identity, Space membership and Contactius person authorization.
+Clients never write Firestore. All nomination writes lock the member's single
+seven-seat ledger transactionally, so changing Spaces cannot multiply capacity.
 
-## Backend
+## Participation and launch status
 
-`backend/` is a Go domain module (`github.com/sneat-co/top7/backend`) built
-to the org's
-[ports-and-adapters standard](https://github.com/sneat-co/sneat-specs/blob/main/standards/extension-backend-architecture.md):
-it depends on `dal-go/dalgo` only — never `sneat-go-core`, `sneat-core-modules`,
-or another extension's backend — and expresses platform/cross-extension needs
-as ports, satisfied by adapters in the host composition root (`sneat-go`). See
-[`backend/README.md`](backend/README.md).
+Normal Sneat accounts remain valid. Top7 creation/replacement additionally
+requires a linked verified phone and server-owned active paid membership.
+Withdrawal remains possible without renewal. Nominations are private unless a
+trusted public projection records publication approval; selecting a private
+contact is not consent to publish their data.
 
-CI (`.github/workflows/backend-ci.yml`) runs lint/test/build on every push and
-PR touching `backend/**`, and auto-tags the next `backend/vX.Y.Z` release on
-push to `main`.
+Payment activation reuses `paymentus/backend/subscriptions`; a trusted Firebase
+UID binding and billing-period provisioning must be completed before live sales.
+Missing entitlement denies nomination creation. This repository must never ship
+an environment switch that grants production users pretend verification or paid
+membership. Automated emulator tests are not live SMS/payment receipts.
 
-This is distinct from the extension's **contract** module (`dto4<id>` types,
-briefs, facade interfaces) — by default `<id>/go.mod` in
-`sneat-co/sneat-ext-contracts`, or a standalone `ext-<id>` repo's `backend/`
-in the explicit-decision exception case. This one is the
-**implementation** — DBOs, storage, facade bodies.
-
-## Runtime API
-
-The runtime package is deliberately an application-integration surface. Its
-root entry point exports provider functions and route arrays only. It does not
-export concrete services, pages, or components for other extension libraries to
-consume.
-
-```ts
-import { provideTop7, top7SpaceRoutes } from '@sneat/extension-top7';
-
-bootstrapApplication(App, {
-  providers: [...provideTop7(), provideRouter(top7SpaceRoutes)],
-});
-```
-
-Extension libraries use contract tokens; only the app composition root imports a
-different extension's runtime package. Reusable components deserve a separate
-`@sneat/extension-<id>-ui` package only when another extension needs them.
-
-## Create a new extension
-
-Clone this repository as `<id>`, rename `template` with `./customize.sh <id>`,
-and add the contract as `libs/<id>/` in `sneat-ext-contracts` (the default —
-see its README + the scaffold generator). Only when a standalone contract
-repo has been explicitly decided, create a paired `ext-<id>` repository from
-`sneat-ext-contract-template` instead. Publish the contract first, update the
-implementation's dependency range, then build:
-
-```sh
-pnpm install
-pnpm exec nx run-many -t lint test build
-(cd backend && go build ./... && go test ./...)
-```
-
-See the [extension standards](https://github.com/sneat-co/sneat-libs/tree/main/docs/extension-standards)
-for dependency rules and release sequencing.
+See the Feature for remaining consent, moderation, claims, export and deletion
+requirements. Until these operations and live entitlements are verified, treat
+this as an MVP under implementation, not an open paid service.
