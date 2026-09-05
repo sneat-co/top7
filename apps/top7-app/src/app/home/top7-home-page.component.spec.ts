@@ -15,7 +15,12 @@ import { Top7HomePageComponent } from './top7-home-page.component';
 describe('Top7HomePageComponent', () => {
   const userState$ = new BehaviorSubject<unknown>({
     status: 'authenticated',
-    user: { uid: 'u1', isAnonymous: false, emailVerified: true, providerData: [] },
+    user: {
+      uid: 'u1',
+      isAnonymous: false,
+      emailVerified: true,
+      providerData: [],
+    },
     record: {
       title: 'Test User',
       spaces: { s1: { title: 'Family', type: 'family', roles: ['creator'] } },

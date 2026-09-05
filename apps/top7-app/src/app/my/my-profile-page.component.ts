@@ -29,7 +29,7 @@ import { UserCountryComponent } from '@sneat/components';
         <ion-buttons slot="start">
           <ion-back-button defaultHref="/" />
         </ion-buttons>
-        <ion-title>My profile @ Top7.app</ion-title>
+        <ion-title>My profile · MyTop7.team</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">

@@ -7,7 +7,8 @@ import { workspaceRoot } from '@nx/devkit';
 // across every worktree on a dev machine and easily collides when several
 // agents serve concurrently); CI leaves it unset and gets the usual 4200.
 const e2ePort = process.env['E2E_PORT'] || '4200';
-const baseURL = process.env['BASE_URL'] || `http://localhost:${e2ePort}`;
+const baseURL =
+  process.env['BASE_URL'] || `http://top7.dev.localhost:${e2ePort}`;
 
 /**
  * Read environment variables from file.
