@@ -32,7 +32,7 @@ E: direct HTTP request returns complete meaningful HTML, canonical and OpenGraph
 
 ## Data model and invariants
 
-All domain records belong under /spaces/{spaceID}/ext/top7/. A global per-Firebase-UID coordination document stores only the binding to the member's nomination Space and fixed seven seat references (infrastructure constraint, not a second per-user contact directory). It is locked in the same transaction as nomination changes. A member cannot gain capacity by changing Spaces. Trusted entitlement/phone state is checked server-side.
+All domain records belong under /spaces/{spaceID}/ext/top7/. A global per-Firebase-UID coordination document at /ext/top7/members/{uid} (the existing system-extension namespace) stores only the binding to the member's nomination Space and fixed seven seat references (infrastructure constraint, not a second per-user contact directory). It is locked in the same transaction as nomination changes. A member cannot gain capacity by changing Spaces. Trusted entitlement/phone state is checked server-side.
 
 Nomination: opaque ID, spaceID, member UID, seat 1..7, Contactius contact ID, explicit display name, reason, relationship, role/tags, createdAt, endedAt, public projection reference and revision. Private work context stays private. Active seat references determine current state; history has endedAt. Replacement creates a new immutable historical segment; use expected nomination ID to prevent lost updates. Avoid count-only increments and query-then-write races. Duplicate recipient in one member board is rejected. Exact contact IDs do not resolve cross-space person identity; person resolution/merges must eventually use Contactius authority and must never auto-merge by display name.
 
@@ -50,7 +50,7 @@ Cloudflare SSR caching uses an explicit cache provider/Cache API, not an assumpt
 
 ## Privacy and trust
 
-Private is the default. Publishing requires explicit recipient consent and nominator approval of the exact public fields; do not treat contact selection as consent. Retain consent provenance/version and provide withdrawal/reporting before general public launch. No emails/phones in public IDs, URLs, analytics or page metadata. Respect contact deletion and merging through upstream identity ports.
+Private from the public web is the default. Existing Firestore rules allow Space members to read /spaces/{spaceID}/**. Accordingly nomination text/history is visible within its Space, even when the HTTP board is member-owned. The UI must disclose this before selecting a Space or saving; do not promise only-you privacy. An only-me visibility mode requires a reviewed platform rules change and is not implied here. Publishing requires explicit recipient consent and nominator approval of the exact public fields; do not treat contact selection as consent. Retain consent provenance/version and provide withdrawal/reporting before general public launch. No emails/phones in public IDs, URLs, analytics or page metadata. Respect contact deletion and merging through upstream identity ports.
 
 Record moderation needs: defamation, harassment, impersonation, spam, fake profiles, reporting, admin review and takedown. Public launch requires a staffed reporting destination and removal path. Export/deletion must cover private nominations, projections, claims and cached output; retention policy and applicable privacy notices need legal review. Do not present automated verification as a background check.
 

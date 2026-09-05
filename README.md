@@ -38,7 +38,7 @@ seven-seat ledger transactionally, so changing Spaces cannot multiply capacity.
 
 Normal Sneat accounts remain valid. Top7 creation/replacement additionally
 requires a linked verified phone and server-owned active paid membership.
-Withdrawal remains possible without renewal. Nominations are private unless a
+Withdrawal remains possible without renewal. Nominations are visible within their Space, and are not published on the web unless a
 trusted public projection records publication approval; selecting a private
 contact is not consent to publish their data.
 
