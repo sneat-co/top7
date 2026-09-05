@@ -19,11 +19,7 @@ export class ContactSelectorAdapter implements IContactsSelectorService {
         contactType: props.contactType as 'person' | undefined,
         excludeContactIDs: props.excludeContactIDs,
         okButtonLabel: props.okButtonLabel,
-      } as unknown as NonNullable<
-        Parameters<
-          ContactsSelectorService['selectMultipleContacts']
-        >[0]['componentProps']
-      >,
+      },
       title: props.title || 'Choose one person',
     });
     return selected?.map((contact) => ({
