@@ -1,17 +1,44 @@
 ---
-/**
- * English home — the bare root, and the site's canonical front door.
- *
- * English is the default locale, so its home lives at `/` rather than `/en/`
- * (worker.js 301s `/en/` here). Every other page, English included, keeps its
- * locale prefix: /en/privacy/, /ru/privacy/.
- *
- * Structure + words: ../components/Home.astro and ../i18n/copy/en.ts.
- */
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Home from "../components/Home.astro";
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteIdentity } from '../lib/site';
+import { env } from 'cloudflare:workers';
+const site = siteIdentity(Astro.request, env.TOP7_PRODUCT as string | undefined);
 ---
-
-<BaseLayout locale="en">
-  <Home locale="en" />
+<BaseLayout>
+  {site.product === 'mytop7' ? (
+    <>
+      <section class="hero wrap">
+        <div class="hero-copy">
+          <p class="eyebrow">Scarce professional recognition</p>
+          <h1>Who are your <em>Top 7?</em></h1>
+          <p class="lede">Give credit to the people who made the greatest professional difference to you. You have seven active nominations. Every seat should mean something.</p>
+          <div class="actions"><a class="button" href="/app">Create your Top 7</a><a class="text-link" href="/methodology">See why seven matters <span aria-hidden="true">→</span></a></div>
+          <p class="price"><strong>€7 a year.</strong> Unlimited changes. Never an eighth seat.</p>
+        </div>
+        <div class="seat-stage" aria-label="Seven available nomination seats">
+          <div class="stage-copy"><span>Your seven seats</span><strong>0 of 7 chosen</strong></div>
+          <ol class="seats">{[1,2,3,4,5,6,7].map((seat) => <li><span>{seat}</span><div><strong>Who deserves this seat?</strong><small>Choose someone you would work with again.</small></div></li>)}</ol>
+        </div>
+      </section>
+      <section class="statement"><p>Someone paid to nominate you. <strong>That means something.</strong></p></section>
+      <section class="section wrap split">
+        <div><p class="eyebrow">A deliberate choice</p><h2>Give credit where credit is due.</h2><p>Unlimited endorsements become background noise. Seven seats force a choice. Each active nomination says: this is one of the people I would choose again.</p></div>
+        <div class="principles">
+          <article><span>01</span><h3>Seven across everything</h3><p>Seven people in total. There are no extra pools for roles, skills or industries.</p></article>
+          <article><span>02</span><h3>Real provenance</h3><p>Every public nomination explains who gave it and why, subject to explicit publication choices.</p></article>
+          <article><span>03</span><h3>Recognition cannot be bought</h3><p>You don’t pay to be recommended. Someone else pays to recommend you.</p></article>
+        </div>
+      </section>
+      <section class="section dark"><div class="wrap narrow"><p class="eyebrow">How it works</p><h2>Seven seats. Thoughtfully filled.</h2><div class="steps"><article><b>1</b><h3>Join as a verified member</h3><p>Nomination privileges require a verified phone and a €7/year membership.</p></article><article><b>2</b><h3>Choose from your contacts</h3><p>Select someone you know through Contactius, then explain the work and relationship behind your choice.</p></article><article><b>3</b><h3>Share meaningful credit</h3><p>Public recognition is free to view. Recipients can understand it before deciding whether to join.</p></article></div></div></section>
+      <section class="section wrap trust-grid"><div><p class="eyebrow">Built for trust</p><h2>Everyone gets seven.<br/>Nobody gets eight.</h2></div><div><p>Members can change their nominations whenever they need to. Previous choices can remain visible to authorised members of their Space without being publicly published, while only active eligible nominations count today.</p><p>Recruiters may eventually pay for better discovery tools. They will never be able to pay for placement or change somebody’s standing.</p><a class="text-link" href="/methodology">Read the public methodology →</a></div></section>
+      <section class="final-cta"><div><p class="eyebrow">Who made the difference?</p><h2>Choose the seven people you would want beside you.</h2><a class="button button-light" href="/app">Start your Top 7</a><p>€7/year · unlimited changes · exactly seven active seats</p></div></section>
+    </>
+  ) : (
+    <section class="consumer-hero wrap">
+      <p class="eyebrow">Top 7 for me</p><h1>What’s your <em>Top 7?</em></h1>
+      <p class="lede">Your favourite cities. The books you keep recommending. The tools you would not work without. Choose seven, put them in order, and see what rises when other people do the same.</p>
+      <div class="topic-cloud" aria-label="Example Top 7 topics"><span>Cities</span><span>Books</span><span>Wines</span><span>Restaurants</span><span>Movies</span><span>Tools</span><span>Places</span></div>
+      <div class="coming"><span>Coming after MyTop7.team</span><p>We’re building the professional recognition experience first.</p><a href="https://mytop7.team">Meet MyTop7.team →</a></div>
+    </section>
+  )}
 </BaseLayout>

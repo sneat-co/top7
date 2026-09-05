@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PublicUnavailable from '../../components/PublicUnavailable.astro';
+import { fetchPublic, isPublicPersonResponse, PublicApiError, type PublicPersonResponse } from '../../lib/public-api';
+let data: PublicPersonResponse | undefined; let error: 404 | 503 | undefined;
+try { data = await fetchPublic('people', Astro.params.id || '', isPublicPersonResponse); }
+catch (e) { error = e instanceof PublicApiError && e.status === 404 ? 404 : 503; Astro.response.status = error; }
+const title = data?.person.displayName || (error === 404 ? 'Recognition unavailable' : 'Service unavailable');
+const description = data ? `${data.person.activeNominationCount} verified ${data.person.activeNominationCount === 1 ? 'professional has' : 'professionals have'} included ${data.person.displayName} in their Top 7.` : undefined;
+const schema = data ? { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: data.person.displayName, description: data.person.headline } } : undefined;
+const hasRecognition = !!data && data.person.activeNominationCount > 0;
+---
+<BaseLayout title={title} description={description} noindex={!!error || !hasRecognition} schema={schema} analyticsEvent="public_profile_view">
+  {data ? <article class="profile wrap">
+    <header><p class="eyebrow">Professional recognition</p><h1>{data.person.displayName}</h1>{data.person.headline && <p class="lede">{data.person.headline}</p>}<div class="tags">{data.person.location && <span>{data.person.location}</span>}{data.person.roles?.map((role) => <span>{role}</span>)}</div><p class="recognition-count"><strong>{data.person.activeNominationCount}</strong><span>active verified {data.person.activeNominationCount === 1 ? 'nomination' : 'nominations'}</span></p></header>
+    {hasRecognition ? <section><h2>Why people chose {data.person.displayName}</h2><div class="nomination-list">{data.nominations.map((nomination) => <blockquote><p>“{nomination.reason}”</p><footer><a href={`/members/${nomination.nominator.id}`}>{nomination.nominator.displayName}</a>{nomination.relationship && <span> · {nomination.relationship}</span>}</footer></blockquote>)}</div></section> : <section class="honest-empty"><h2>No active public nominations currently</h2><p>Recognition can be private, withdrawn or no longer active. This page does not fill the gap with sample endorsements.</p></section>}
+    <aside class="profile-cta"><p>Every eligible member has only seven active seats.</p><a class="button" href="/app">Create your own Top 7</a></aside>
+  </article> : <PublicUnavailable status={error || 503} />}
+</BaseLayout>

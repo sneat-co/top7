@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PublicUnavailable from '../../components/PublicUnavailable.astro';
+import { fetchPublic, isPublicNominationResponse, PublicApiError, type PublicNominationResponse } from '../../lib/public-api';
+let data: PublicNominationResponse | undefined; let error: 404 | 503 | undefined;
+try { data = await fetchPublic('nominations', Astro.params.id || '', isPublicNominationResponse); }
+catch (e) { error = e instanceof PublicApiError && e.status === 404 ? 404 : 503; Astro.response.status = error; }
+const title = data ? `${data.nomination.recipient.displayName} is in ${data.nomination.nominator.displayName}’s Top 7` : 'Nomination unavailable';
+---
+<BaseLayout title={title} description={data ? `${data.nomination.nominator.displayName} used one of seven active seats to recognise ${data.nomination.recipient.displayName}.` : undefined} noindex={!!error} analyticsEvent="nomination_view">
+  {data ? <article class="recognition-page wrap"><p class="eyebrow">One of only seven</p><h1><a href={`/people/${data.nomination.recipient.id}`}>{data.nomination.recipient.displayName}</a> is in <a href={`/members/${data.nomination.nominator.id}`}>{data.nomination.nominator.displayName}</a>’s Top 7.</h1><blockquote><p>“{data.nomination.reason}”</p></blockquote><div class="tags">{data.nomination.relationship && <span>{data.nomination.relationship}</span>}{data.nomination.roles?.map((role) => <span>{role}</span>)}</div><p class="provenance">This is an active nomination from an eligible member who has exactly seven seats in total.</p><div class="actions"><a class="button" href="/app">Create your Top 7</a><a class="text-link" href="/methodology">Why this means something →</a></div></article> : <PublicUnavailable status={error || 503} />}
+</BaseLayout>

@@ -1,0 +1,5 @@
+---
+interface Props { status: 404 | 503; }
+const { status } = Astro.props;
+---
+<section class="empty-state wrap"><div class="empty-seven" aria-hidden="true">7</div><p class="eyebrow">{status === 404 ? 'Not publicly available' : 'Temporarily unavailable'}</p><h1>{status === 404 ? 'This recognition is private or no longer active.' : 'We can’t load this recognition right now.'}</h1><p>{status === 404 ? 'Only active recognition with the required publication choices appears here.' : 'Please try again later. No private contact data is used as a fallback.'}</p><a class="button" href="/">Learn how Top 7 works</a></section>

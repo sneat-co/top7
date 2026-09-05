@@ -13,7 +13,7 @@ import { sep } from 'node:path';
 // This template is a single Nx workspace: the app builds to
 // <repo-root>/dist/apps/top7-app/browser, and landings/ is one level down.
 const BROWSER = '../dist/apps/top7-app/browser';
-const DIST = './dist';
+const DIST = './dist/client';
 
 try {
   await access(`${BROWSER}/index.html`);

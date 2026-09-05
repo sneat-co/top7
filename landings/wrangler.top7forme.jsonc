@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "top7-for-me",
+  "compatibility_date": "2026-06-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "dist/server/entry.mjs",
+  "vars": { "TOP7_PRODUCT": "top7forme" },
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "none",
+  },
+  "routes": [{ "pattern": "top7for.me", "custom_domain": true }],
+}
