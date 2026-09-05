@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/sneat-co/top7/backend/facade4top7"
+	"io"
 	"net/http"
 	"strings"
 )
@@ -89,7 +90,7 @@ func (h handler) nomination(w http.ResponseWriter, r *http.Request) {
 	respond(w, v, e)
 }
 func decode(r *http.Request, v any) error {
-	d := json.NewDecoder(http.MaxBytesReader(nil, r.Body, 64<<10))
+	d := json.NewDecoder(io.LimitReader(r.Body, 64<<10))
 	d.DisallowUnknownFields()
 	if err := d.Decode(v); err != nil {
 		return facade4top7.ErrInvalidRequest

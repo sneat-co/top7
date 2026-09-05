@@ -2,18 +2,20 @@
 package models4top7
 
 import (
+	"errors"
 	"github.com/dal-go/record"
+	"strings"
 	"time"
 )
 
 const (
-	MembersCollection           = "top7Members"
+	MembersCollection           = "members"
 	SpacesCollection            = "spaces"
 	ExtensionCollection         = "ext"
 	NominationsCollection       = "nominations"
-	PublicPeopleCollection      = "top7PublicPeople"
-	PublicMembersCollection     = "top7PublicMembers"
-	PublicNominationsCollection = "top7PublicNominations"
+	PublicPeopleCollection      = "publicPeople"
+	PublicMembersCollection     = "publicMembers"
+	PublicNominationsCollection = "publicNominations"
 )
 
 type SeatRef struct {
@@ -40,6 +42,29 @@ type NominationDbo struct {
 	EndedAt      *time.Time `firestore:"endedAt,omitempty" json:"endedAt,omitempty"`
 }
 
+func (v NominationDbo) Validate() error {
+	if v.Seat < 1 || v.Seat > 7 || !validID(v.ID) || !validID(v.SpaceID) || !validID(v.MemberUID) || !validID(v.ContactID) {
+		return errors.New("invalid nomination identity or seat")
+	}
+	if n := len(strings.TrimSpace(v.DisplayName)); n < 1 || n > 200 {
+		return errors.New("displayName must be 1..200 characters")
+	}
+	if n := len(strings.TrimSpace(v.Reason)); n < 1 || n > 2000 {
+		return errors.New("reason must be 1..2000 characters")
+	}
+	if len(v.Relationship) > 100 || len(v.Tags) > 10 {
+		return errors.New("relationship or tags exceed limit")
+	}
+	for _, tag := range v.Tags {
+		if len(tag) > 50 {
+			return errors.New("tag exceeds 50 characters")
+		}
+	}
+	return nil
+}
+
+func validID(v string) bool { return v != "" && len(v) <= 200 && !strings.ContainsAny(v, "/\\") }
+
 type PublicPersonDbo struct {
 	ID                    string                   `firestore:"id"`
 	DisplayName           string                   `firestore:"displayName"`
@@ -52,9 +77,9 @@ type PublicPersonDbo struct {
 }
 type PublicPersonNomination struct {
 	ID                 string         `firestore:"id" json:"id"`
-	SourceMemberUID    string         `firestore:"sourceMemberUID" json:"-"`
-	SourceSpaceID      string         `firestore:"sourceSpaceID" json:"-"`
-	SourceNominationID string         `firestore:"sourceNominationID" json:"-"`
+	SourceMemberUID    string         `firestore:"sourceMemberUID" json:"sourceMemberUID"`
+	SourceSpaceID      string         `firestore:"sourceSpaceID" json:"sourceSpaceID"`
+	SourceNominationID string         `firestore:"sourceNominationID" json:"sourceNominationID"`
 	Nominator          PublicIdentity `firestore:"nominator" json:"nominator"`
 	Reason             string         `firestore:"reason" json:"reason"`
 	Relationship       string         `firestore:"relationship,omitempty" json:"relationship,omitempty"`
@@ -97,7 +122,7 @@ type PublicNominationDbo struct {
 }
 
 func MemberRecord(uid string) record.Record {
-	return record.NewRecordWithData(record.NewKeyWithID(MembersCollection, uid), new(MemberDbo))
+	return record.NewRecordWithData(record.NewKeyWithParentAndID(globalExtensionKey(), MembersCollection, uid), new(MemberDbo))
 }
 func NominationKey(spaceID, id string) *record.Key {
 	s := record.NewKeyWithID(SpacesCollection, spaceID)
@@ -108,11 +133,13 @@ func NominationRecord(spaceID, id string) record.Record {
 	return record.NewRecordWithData(NominationKey(spaceID, id), new(NominationDbo))
 }
 func PublicPersonRecord(id string) record.Record {
-	return record.NewRecordWithData(record.NewKeyWithID(PublicPeopleCollection, id), new(PublicPersonDbo))
+	return record.NewRecordWithData(record.NewKeyWithParentAndID(globalExtensionKey(), PublicPeopleCollection, id), new(PublicPersonDbo))
 }
 func PublicMemberRecord(id string) record.Record {
-	return record.NewRecordWithData(record.NewKeyWithID(PublicMembersCollection, id), new(PublicMemberDbo))
+	return record.NewRecordWithData(record.NewKeyWithParentAndID(globalExtensionKey(), PublicMembersCollection, id), new(PublicMemberDbo))
 }
 func PublicNominationRecord(id string) record.Record {
-	return record.NewRecordWithData(record.NewKeyWithID(PublicNominationsCollection, id), new(PublicNominationDbo))
+	return record.NewRecordWithData(record.NewKeyWithParentAndID(globalExtensionKey(), PublicNominationsCollection, id), new(PublicNominationDbo))
 }
+
+func globalExtensionKey() *record.Key { return record.NewKeyWithID(ExtensionCollection, "top7") }

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Sneat.app
 package facade4top7
 
 import (
