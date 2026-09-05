@@ -1,12 +1,12 @@
 import { Route } from '@angular/router';
 import { SpaceComponentBaseParams } from '@sneat/space-components';
+import { SpaceService } from '@sneat/space-services';
 import { Top7SpaceMenuComponent } from './space-menu/top7-space-menu.component';
-import { top7Routes } from './top7-routing';
 
 export const top7SpaceRoutes: Route[] = [
   {
     path: '',
-    providers: [SpaceComponentBaseParams],
+    providers: [SpaceComponentBaseParams, SpaceService],
     children: [
       {
         path: '',
@@ -16,9 +16,16 @@ export const top7SpaceRoutes: Route[] = [
       {
         path: '',
         pathMatch: 'full',
-        redirectTo: 'lists',
+        redirectTo: 'top7',
       },
-      ...top7Routes,
+      {
+        path: 'top7',
+        title: 'My Top 7',
+        loadComponent: () =>
+          import('./top7-board/top7-board-page.component').then(
+            (m) => m.Top7BoardPageComponent,
+          ),
+      },
     ],
   },
 ];

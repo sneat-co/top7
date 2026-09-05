@@ -1,0 +1,236 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start"
+      ><ion-back-button [defaultHref]="$defaultBackUrl()"
+    /></ion-buttons>
+    <ion-title>My Top 7</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        aria-label="Refresh Top 7"
+        [disabled]="loading() || refreshing()"
+        (click)="retry()"
+      >
+        @if (refreshing()) {
+          <ion-spinner name="crescent" />
+        } @else {
+          <ion-icon name="refresh-outline" />
+        }
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <section class="intro ion-padding">
+    <p class="eyebrow">Give credit where credit is due.</p>
+    <h1>Who are your Top 7?</h1>
+    <p>Seven active seats. Unlimited thoughtful changes. Nobody gets eight.</p>
+    @if (board(); as currentBoard) {
+      <div
+        class="seat-meter"
+        aria-label="{{ occupiedCount() }} of 7 seats filled"
+      >
+        <strong>{{ occupiedCount() }}/7</strong>
+        <span>seats filled</span>
+      </div>
+      @if (!currentBoard.eligibility.canNominate) {
+        <ion-card class="eligibility-card">
+          <ion-card-header>
+            <ion-card-title>Finish membership to nominate</ion-card-title>
+            <ion-card-subtitle
+              >Recognition is always free to receive. Membership is
+              €7/year.</ion-card-subtitle
+            >
+          </ion-card-header>
+          <ion-card-content>
+            <p>
+              {{
+                currentBoard.eligibility.reason ||
+                  'The server could not confirm your nomination eligibility.'
+              }}
+            </p>
+            @if (currentBoard.eligibility.action === 'verify_phone') {
+              @if (showPhoneVerification()) {
+                <sneat-phone-verification (verified)="retry()" />
+              } @else {
+                <ion-button (click)="startPhoneVerification()"
+                  >Verify phone</ion-button
+                >
+              }
+            }
+          </ion-card-content>
+        </ion-card>
+      }
+      @if (!isBoundSpace()) {
+        <ion-card class="eligibility-card">
+          <ion-card-header>
+            <ion-card-title>Your Top 7 belongs to another Space</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            Open Space {{ currentBoard.boundSpaceID }} to manage nominations.
+            You can still withdraw an existing nomination here.
+          </ion-card-content>
+        </ion-card>
+      }
+    }
+  </section>
+
+  @if (error()) {
+    <div class="error-message ion-margin" role="alert">
+      <ion-text color="danger">{{ error() }}</ion-text>
+      @if (!board()) {
+        <ion-button fill="clear" size="small" (click)="retry()"
+          >Try again</ion-button
+        >
+      }
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="center-state" aria-live="polite">
+      <ion-spinner />
+      <p>Loading your seven seats…</p>
+    </div>
+  } @else if (board(); as currentBoard) {
+    <ion-list class="seat-list" lines="none">
+      @for (slot of currentBoard.slots; track slot.seat) {
+        <ion-card class="seat" [class.occupied]="slot.nomination">
+          <ion-card-content>
+            <div class="seat-row">
+              <div class="seat-number" aria-hidden="true">{{ slot.seat }}</div>
+              <div class="seat-copy">
+                @if (slot.nomination; as nomination) {
+                  <h2>{{ nomination.displayName }}</h2>
+                  <p class="reason">“{{ nomination.reason }}”</p>
+                  @if (nomination.relationship) {
+                    <ion-note>{{ nomination.relationship }}</ion-note>
+                  }
+                  @if (nomination.tags?.length) {
+                    <div class="tags">
+                      @for (tag of nomination.tags; track tag) {
+                        <ion-chip>{{ tag }}</ion-chip>
+                      }
+                    </div>
+                  }
+                } @else {
+                  <h2>Open seat</h2>
+                  <p>Choose someone who made a professional difference.</p>
+                }
+              </div>
+            </div>
+            <div class="seat-actions">
+              <ion-button
+                [disabled]="
+                  saving() ||
+                  picking() ||
+                  removingSeat() !== undefined ||
+                  !isBoundSpace() ||
+                  (!slot.nomination && !currentBoard.eligibility.canNominate)
+                "
+                (click)="editSeat(slot)"
+                >{{ slot.nomination ? 'Replace' : 'Choose person' }}</ion-button
+              >
+              @if (slot.nomination) {
+                <ion-button
+                  color="danger"
+                  fill="clear"
+                  [disabled]="saving() || removingSeat() !== undefined"
+                  (click)="remove(slot)"
+                >
+                  @if (removingSeat() === slot.seat) {
+                    <ion-spinner name="crescent" />
+                  } @else {
+                    Remove
+                  }
+                </ion-button>
+              }
+            </div>
+          </ion-card-content>
+        </ion-card>
+      }
+    </ion-list>
+  }
+
+  @if (draft(); as currentDraft) {
+    <ion-card class="editor">
+      <ion-card-header>
+        <ion-card-subtitle>Seat {{ currentDraft.seat }}</ion-card-subtitle>
+        <ion-card-title
+          >Recognise {{ currentDraft.displayName }}</ion-card-title
+        >
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item>
+          <ion-input
+            label="Display name"
+            labelPlacement="stacked"
+            required
+            [(ngModel)]="currentDraft.displayName"
+            (ionInput)="draftChanged()"
+          />
+        </ion-item>
+        <ion-item>
+          <ion-textarea
+            label="Why they earned this seat"
+            labelPlacement="stacked"
+            autoGrow
+            required
+            [counter]="true"
+            maxlength="500"
+            [(ngModel)]="currentDraft.reason"
+            (ionInput)="draftChanged()"
+          />
+        </ion-item>
+        <ion-item>
+          <ion-input
+            label="How you worked together (optional)"
+            labelPlacement="stacked"
+            [(ngModel)]="currentDraft.relationship"
+            (ionInput)="draftChanged()"
+          />
+        </ion-item>
+        <ion-item>
+          <ion-input
+            label="Skills or roles (comma separated)"
+            labelPlacement="stacked"
+            [(ngModel)]="currentDraft.tagsText"
+            (ionInput)="draftChanged()"
+          />
+        </ion-item>
+        <ion-note>
+          Your draft stays on this device until the server accepts it. Saved
+          nominations are visible within this Space and are not published
+          publicly without separate approval.
+        </ion-note>
+        @if (conflict()) {
+          <ion-button
+            color="warning"
+            expand="block"
+            (click)="restartAfterConflict()"
+            >Discard stale draft and restart</ion-button
+          >
+        }
+        <div class="editor-actions">
+          <ion-button fill="clear" [disabled]="saving()" (click)="cancelEdit()"
+            >Cancel</ion-button
+          >
+          <ion-button
+            [disabled]="
+              saving() ||
+              conflict() ||
+              !currentDraft.displayName.trim() ||
+              currentDraft.reason.trim().length < 12
+            "
+            (click)="save()"
+          >
+            @if (saving()) {
+              <ion-spinner name="crescent" />
+            } @else {
+              Save seat
+            }
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  }
+</ion-content>

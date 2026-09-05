@@ -11,13 +11,7 @@ export default [
       '@nx/dependency-checks': [
         'error',
         {
-          // The paired contract/UI packages are deliberately external to this
-          // starter workspace and are installed after their first publication.
-          ignoredDependencies: [
-            'vitest',
-            '@sneat/extension-contactus-ui',
-            '@sneat/extension-top7-contract',
-          ],
+          ignoredDependencies: ['vitest'],
           ignoredFiles: [
             '{projectRoot}/eslint.config.{js,cjs,mjs,ts,cts,mts}',
             '{projectRoot}/vitest.config.{js,cjs,mjs,ts,cts,mts}',

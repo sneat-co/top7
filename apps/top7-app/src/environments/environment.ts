@@ -9,8 +9,7 @@ import { IEnvironmentConfig } from '@sneat/core';
 //
 // Reuses the shared sneat production Firebase project (sneat-eur3-1) — template
 // shares auth, spaces and Firestore with the rest of the sneat ecosystem.
-export const top7AppEnvironmentConfig: IEnvironmentConfig =
-  appEnvironmentConfig({
+const environmentConfig = appEnvironmentConfig({
     production: true,
     agents: {},
     firebaseConfig: {
@@ -28,3 +27,11 @@ export const top7AppEnvironmentConfig: IEnvironmentConfig =
     // domain. BaseAppComponent completes it via getRedirectResult().
     signInMethod: 'redirect',
   });
+
+// The shared environment's supported `useNgrok` mode keeps local API calls
+// same-origin. The Angular dev-server proxy then owns the per-worktree backend
+// port, avoiding the global :4300 listener used by other Sneat products.
+export const top7AppEnvironmentConfig: IEnvironmentConfig = {
+  ...environmentConfig,
+  useNgrok: environmentConfig.firebaseConfig.emulator ? true : undefined,
+};

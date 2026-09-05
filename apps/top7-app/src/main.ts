@@ -9,23 +9,25 @@ import {
 import type { SneatApp } from '@sneat/core';
 import { authRoutes } from '@sneat/auth-ui';
 import { provideContactus } from '@sneat/extension-contactus';
-import { provideTop7 } from '@sneat/extension-top7';
+import { CONTACTS_SELECTOR } from '@sneat/extension-contactus-contract';
+import { ContactsSelectorService } from '@sneat/extension-contactus-ui';
 import { App } from './app/app';
 import { appRoutes } from './app/app.routes';
+import { ContactSelectorAdapter } from './app/contact-selector.adapter';
 import { top7AppEnvironmentConfig } from './environments/environment';
 import { registerIonicons } from './register-ionicons';
 
 bootstrapApplication(App, {
   providers: [
     ...getStandardSneatProviders(top7AppEnvironmentConfig),
-    // Bind the template contract token (TOP7_SERVICE) to its concrete
-    // implementation. The app is the composition root and may wire the runtime.
     ...provideContactus(),
-    ...provideTop7(),
+    ContactsSelectorService,
+    ContactSelectorAdapter,
+    { provide: CONTACTS_SELECTOR, useExisting: ContactSelectorAdapter },
     // `as SneatApp`: the template's placeholder appId isn't in @sneat/core's
     // SneatApp union yet. Remove the cast once @sneat/core allows any string
     // (or once the renamed app's id is registered).
-    provideAppInfo({ appId: 'top7' as SneatApp, appTitle: 'Top7.app' }),
+    provideAppInfo({ appId: 'top7' as SneatApp, appTitle: 'MyTop7.team' }),
     provideRouter([...appRoutes, ...authRoutes]),
     provideRolesByType(undefined),
   ],

@@ -23,13 +23,15 @@ test('app boots and redirects unauthenticated user to login', async ({
   );
 });
 
-test('space-scoped lists route loads without crashing', async ({ page }) => {
+test('space-scoped Top 7 cold link loads without crashing', async ({
+  page,
+}) => {
   const pageErrors: string[] = [];
   page.on('pageerror', (e) => pageErrors.push(String(e)));
 
-  // Lazy-loads the template space shell + lists route. Unauthenticated, this
+  // Lazy-loads the real space shell + Top 7 route. Unauthenticated, this
   // redirects to login; the assertion is that the app handles it without throwing.
-  await page.goto('/space/family/smoke-test-space/lists');
+  await page.goto('/space/family/smoke-test-space/top7');
 
   await expect(page.locator('top7-root')).toBeAttached();
 

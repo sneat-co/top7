@@ -9,7 +9,7 @@ import { UserRequiredFieldsService } from '@sneat/auth-ui';
 import { SpacesCardComponent } from '@sneat/space-components';
 import { SpaceService } from '@sneat/space-services';
 
-// Authenticated landing page for top7.app. Reuses the shared
+// Authenticated landing page for MyTop7.team. Reuses the shared
 // SpacesCardComponent to list the user's spaces. The menu button opens the side
 // menu (in the app shell) which shows the signed-in user + sign-out.
 @Component({
@@ -33,10 +33,18 @@ import { SpaceService } from '@sneat/space-services';
         <ion-buttons slot="start">
           <ion-menu-button />
         </ion-buttons>
-        <ion-title>Top7.app</ion-title>
+        <ion-title>MyTop7.team</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding">
+      <h1>Choose the Space for your Top 7</h1>
+      <p>
+        Everyone gets seven active professional nominations. Nobody gets eight.
+      </p>
+      <p>
+        Nominations are visible to members of the Space you choose. Public
+        publishing requires separate approval.
+      </p>
       <sneat-spaces-card />
     </ion-content>
   `,

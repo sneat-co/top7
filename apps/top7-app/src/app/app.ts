@@ -16,9 +16,7 @@ import { filter, map } from 'rxjs';
 // Extends BaseAppComponent for the shared app lifecycle (redirect sign-in
 // completion, title strategy, analytics, current-space clearing). Hosts a side
 // menu (like sneat-app): on a space route it renders that space's menu via the
-// named "menu" outlet (which the space routes mount SpaceMenuComponent into —
-// without this outlet the space route fails to activate and its pages, e.g.
-// lists, never render); elsewhere it shows the spaces list + signed-in user.
+// named "menu" outlet, which the Space route fills with the Top 7 menu.
 @Component({
   selector: 'top7-root',
   template: `
@@ -28,7 +26,7 @@ import { filter, map } from 'rxjs';
           <ion-header>
             <ion-toolbar color="light">
               <ion-title [routerLink]="'/'" tappable (click)="menu.close()">
-                Top7.app
+                MyTop7.team
               </ion-title>
             </ion-toolbar>
           </ion-header>
