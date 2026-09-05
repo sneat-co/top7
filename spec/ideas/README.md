@@ -10,7 +10,7 @@ Pre-spec one-pagers. Each Idea is a lint-clean problem-direction-MVP one-pager t
 
 | Idea | Status | Date | Owner | Promotes To |
 |------|--------|------|-------|-------------|
-| [top7-platform](top7-platform.md) | Draft | 2026-09-05 | alex | — |
+| [top7-platform](top7-platform.md) | Rejected | 2026-09-05 | alex | — |
 
 ## Open Questions
 

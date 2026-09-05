@@ -1,13 +1,17 @@
 ---
 format: https://specscore.md/feature-specification
-status: Implementing
+status: Deprecated
 ---
 
 # Feature: MyTop7.team scarce professional recognition
 
 > [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/top7/spec/features/mytop7-mvp?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/top7/spec/features/mytop7-mvp?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/top7/spec/features/mytop7-mvp?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/top7/spec/features/mytop7-mvp?op=request-change) |
-**Status:** Implementing
+**Status:** Deprecated
 **Source Ideas:** —
+
+## Cancellation decision
+
+Cancelled for the current direction on 5 September 2026 by the founder; both MyTop7.team and top7for.me are parked. Do not implement the historical acceptance criteria or launch gates without explicit revival approval. Preserve existing code and deployment receipts. See [idea cancellation reasoning](../../ideas/top7-platform.md#cancellation-decision--5-september-2026) and the [Backstage graveyard](https://github.com/sneat-co/backstage/blob/main/docs/graveyard/README.md).
 
 ## Summary
 

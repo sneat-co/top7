@@ -10,7 +10,7 @@ Feature specifications for this project.
 
 | Feature | Status | Description |
 |---------|--------|-------------|
-| [MyTop7.team scarce professional recognition](mytop7-mvp/README.md) | Implementing | Seven active nominations per verified paid member, EUR 7 per year with unlimited changes. |
+| [MyTop7.team scarce professional recognition](mytop7-mvp/README.md) | Deprecated | Seven active nominations per verified paid member, EUR 7 per year with unlimited changes. |
 
 ## Open Questions
 
