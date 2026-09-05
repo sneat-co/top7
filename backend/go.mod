@@ -1,4 +1,4 @@
-module github.com/sneat-co/template/backend
+module github.com/sneat-co/top7/backend
 
 go 1.26.0
 

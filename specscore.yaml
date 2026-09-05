@@ -1,0 +1,7 @@
+# SpecScore Repo Config Schema: https://specscore.md/repo-config
+
+project:
+    title: Top7 — MyTop7.team and top7for.me
+    host: github.com
+    org: sneat-co
+    repo: top7
