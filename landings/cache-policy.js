@@ -31,7 +31,11 @@ export function isAppPath(pathname) {
 }
 
 export function isProfessionalPublicPath(pathname) {
-  return PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  return (
+    path === '/methodology' ||
+    PUBLIC_PREFIXES.some((prefix) => path.startsWith(prefix))
+  );
 }
 
 export function cacheTtl(requestUrl, localOverride) {

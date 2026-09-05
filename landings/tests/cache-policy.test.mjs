@@ -44,7 +44,9 @@ test('professional public routes can be excluded from the secondary product', ()
   assert.equal(isProfessionalPublicPath('/people/person-1'), true);
   assert.equal(isProfessionalPublicPath('/members/member-1'), true);
   assert.equal(isProfessionalPublicPath('/nominations/nom-1'), true);
-  assert.equal(isProfessionalPublicPath('/methodology'), false);
+  assert.equal(isProfessionalPublicPath('/methodology'), true);
+  assert.equal(isProfessionalPublicPath('/methodology/'), true);
+  assert.equal(isProfessionalPublicPath('/privacy'), false);
 });
 
 test('only successful cookie-free GET HTML is cacheable', () => {

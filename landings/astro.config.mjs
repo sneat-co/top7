@@ -16,5 +16,11 @@ export default defineConfig({
     imageService: 'compile',
     configPath: './wrangler.build.jsonc',
   }),
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      filter: (page) =>
+        PRODUCT !== 'top7forme' ||
+        new URL(page).pathname.replace(/\/+$/, '') !== '/methodology',
+    }),
+  ],
 });
