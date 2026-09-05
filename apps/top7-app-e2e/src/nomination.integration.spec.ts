@@ -58,6 +58,8 @@ test('creates, replaces, and removes persisted nominations through the real Top 
   );
   const user = await seed();
   await page.goto('/login');
+  await expect(page.getByText('Sign in with your Sneat account.')).toBeVisible();
+  await expect(page.getByText(/free to use|open source/i)).toHaveCount(0);
   await page.locator('ion-segment-button[value="in"]').click();
   await page.locator('ion-input[name="email"] input').fill(user.email);
   await page.locator('ion-input[type="password"] input').fill(PASSWORD);
