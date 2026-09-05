@@ -8,6 +8,10 @@ on:
       - landings/**
       - apps/**
       - libs/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - nx.json
       - .github/workflows/deploy-landings.yml
 
 concurrency:
