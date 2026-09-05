@@ -19,7 +19,7 @@ Unlimited endorsements are easy to distribute and hard to interpret. MyTop7.team
 
 ## Behavior
 
-See [Product and architecture](architecture.md) and [Implementation plan](implementation-plan.md). MyTop7.team is the flagship; top7for.me is secondary. Membership costs EUR 7/year and includes unlimited changes, never additional seats.
+See [Product and architecture](architecture.md), [Implementation plan](implementation-plan.md) and [Verification and launch gates](verification.md). MyTop7.team is the flagship; top7for.me is secondary. Membership costs EUR 7/year and includes unlimited changes, never additional seats.
 
 ## Acceptance Criteria
 
