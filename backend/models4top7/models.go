@@ -30,8 +30,8 @@ type MemberDbo struct {
 }
 type NominationDbo struct {
 	ID           string     `firestore:"id" json:"id"`
-	SpaceID      string     `firestore:"spaceID" json:"-"`
-	MemberUID    string     `firestore:"memberUID" json:"-"`
+	SpaceID      string     `firestore:"spaceID" json:"spaceID"`
+	MemberUID    string     `firestore:"memberUID" json:"memberUID"`
 	Seat         int        `firestore:"seat" json:"seat"`
 	ContactID    string     `firestore:"contactID" json:"contactID"`
 	DisplayName  string     `firestore:"displayName" json:"displayName"`

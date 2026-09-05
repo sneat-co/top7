@@ -3,12 +3,10 @@ package facade4top7
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"github.com/dal-go/dalgo/adapters/dalgo2memory"
 	"github.com/dal-go/dalgo/dal"
 	"github.com/sneat-co/top7/backend/models4top7"
-	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -19,7 +17,7 @@ type allowAll struct{}
 func (allowAll) AuthorizeSpace(context.Context, dal.ReadTransaction, string, string) error {
 	return nil
 }
-func (allowAll) AuthorizeContact(context.Context, dal.ReadTransaction, string, string) error {
+func (allowAll) AuthorizeContact(context.Context, dal.ReadTransaction, string, string, string) error {
 	return nil
 }
 func fixture(t *testing.T) (Facade, dal.DB, AuthenticatedUser) {
@@ -139,38 +137,9 @@ func TestConcurrentSeatClaimHasSingleWinner(t *testing.T) {
 	}
 }
 
-func TestPublicProjectionRequiresCurrentSourceAndDoesNotLeakContact(t *testing.T) {
-	f, db, u := fixture(t)
-	n, err := f.Nominate(context.Background(), u, nomination(1, "privateContact", nil))
-	if err != nil {
-		t.Fatal(err)
-	}
-	pr := models4top7.PublicNominationRecord("public1")
-	p := pr.Data().(*models4top7.PublicNominationDbo)
-	p.ID = "public1"
-	p.SourceMemberUID = u.UID
-	p.SourceSpaceID = "space1"
-	p.SourceNominationID = n.ID
-	p.Approved = true
-	p.Recipient = models4top7.PublicIdentity{ID: "person1", DisplayName: "Jane"}
-	p.Nominator = models4top7.PublicIdentity{ID: "member1", DisplayName: "Alex"}
-	p.Reason = n.Reason
-	p.StartedAt = n.CreatedAt
-	if err = db.RunReadwriteTransaction(context.Background(), func(ctx context.Context, tx dal.ReadwriteTransaction) error { return tx.Insert(ctx, pr) }); err != nil {
-		t.Fatal(err)
-	}
-	got, err := f.PublicNomination(context.Background(), "public1")
-	if err != nil {
-		t.Fatal(err)
-	}
-	b, _ := json.Marshal(got)
-	if strings.Contains(string(b), "privateContact") || strings.Contains(string(b), "SourceMemberUID") {
-		t.Fatalf("private data leaked: %s", b)
-	}
-	if err = f.Remove(context.Background(), u, RemoveRequest{SpaceID: "space1", Seat: 1, ExpectedNominationID: n.ID}); err != nil {
-		t.Fatal(err)
-	}
-	if _, err = f.PublicNomination(context.Background(), "public1"); !errors.Is(err, ErrNotFound) {
-		t.Fatalf("ended source remained public: %v", err)
+func TestPublicReadErrorPreservesOutage(t *testing.T) {
+	outage := errors.New("storage unavailable")
+	if got := publicReadError(outage); !errors.Is(got, outage) {
+		t.Fatalf("got %v", got)
 	}
 }

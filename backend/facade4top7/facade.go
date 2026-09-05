@@ -47,7 +47,8 @@ func (f Facade) Board(ctx context.Context, u AuthenticatedUser, spaceID string) 
 				if err := tx.Get(ctx, nr); err != nil {
 					return err
 				}
-				out.Slots[i].Nomination = nr.Data().(*models4top7.NominationDbo)
+				n := nominationDTO(*nr.Data().(*models4top7.NominationDbo))
+				out.Slots[i].Nomination = &n
 			}
 		}
 		return nil
@@ -69,29 +70,30 @@ func eligibility(u AuthenticatedUser, m *models4top7.MemberDbo, now time.Time) E
 	}
 	return e
 }
-func (f Facade) Nominate(ctx context.Context, u AuthenticatedUser, in NominateRequest) (made models4top7.NominationDbo, err error) {
+func (f Facade) Nominate(ctx context.Context, u AuthenticatedUser, in NominateRequest) (out Nomination, err error) {
 	if u.UID == "" || u.Disabled {
-		return made, ErrUnauthorized
+		return out, ErrUnauthorized
 	}
 	if !u.PhoneVerified {
-		return made, ErrPhoneRequired
+		return out, ErrPhoneRequired
 	}
 	if in.Seat < 1 || in.Seat > 7 {
-		return made, ErrInvalidSeat
+		return out, ErrInvalidSeat
 	}
 	if !validID(in.SpaceID) || !validID(in.ContactID) || strings.TrimSpace(in.DisplayName) == "" || strings.TrimSpace(in.Reason) == "" {
-		return made, ErrInvalidRequest
+		return out, ErrInvalidRequest
 	}
 	id, err := newID()
 	if err != nil {
-		return made, err
+		return out, err
 	}
-	now := f.now().UTC()
+	var made models4top7.NominationDbo
 	err = f.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
+		now := f.now().UTC()
 		if err := f.authorization.AuthorizeSpace(ctx, tx, u.UID, in.SpaceID); err != nil {
 			return ErrForbidden
 		}
-		if err := f.authorization.AuthorizeContact(ctx, tx, in.SpaceID, in.ContactID); err != nil {
+		if err := f.authorization.AuthorizeContact(ctx, tx, u.UID, in.SpaceID, in.ContactID); err != nil {
 			return ErrForbidden
 		}
 		mr := models4top7.MemberRecord(u.UID)
@@ -125,8 +127,6 @@ func (f Facade) Nominate(ctx context.Context, u AuthenticatedUser, in NominateRe
 				return err
 			}
 			old := r.Data().(*models4top7.NominationDbo)
-			old.SpaceID = in.SpaceID
-			old.MemberUID = u.UID
 			old.EndedAt = &now
 			if err := tx.Set(ctx, r); err != nil {
 				return err
@@ -144,7 +144,10 @@ func (f Facade) Nominate(ctx context.Context, u AuthenticatedUser, in NominateRe
 		}
 		return tx.Insert(ctx, nr)
 	})
-	return
+	if err == nil {
+		out = nominationDTO(made)
+	}
+	return out, err
 }
 func (f Facade) Remove(ctx context.Context, u AuthenticatedUser, in RemoveRequest) error {
 	if u.UID == "" || u.Disabled {
@@ -175,8 +178,6 @@ func (f Facade) Remove(ctx context.Context, u AuthenticatedUser, in RemoveReques
 		}
 		now := f.now().UTC()
 		nr.Data().(*models4top7.NominationDbo).EndedAt = &now
-		nr.Data().(*models4top7.NominationDbo).SpaceID = in.SpaceID
-		nr.Data().(*models4top7.NominationDbo).MemberUID = u.UID
 		m.Seats[idx] = models4top7.SeatRef{}
 		if err := tx.Set(ctx, nr); err != nil {
 			return err
@@ -191,16 +192,23 @@ func (f Facade) PublicPerson(ctx context.Context, id string) (out PublicPersonRe
 	r := models4top7.PublicPersonRecord(id)
 	err = f.db.RunReadonlyTransaction(ctx, func(ctx context.Context, tx dal.ReadTransaction) error {
 		if err := tx.Get(ctx, r); err != nil {
-			return ErrNotFound
+			return publicReadError(err)
 		}
 		v := r.Data().(*models4top7.PublicPersonDbo)
 		if !v.Approved {
 			return ErrNotFound
 		}
 		out.Person = PublicPerson{ID: v.ID, DisplayName: v.DisplayName, Headline: v.Headline, Location: v.Location, Roles: v.Roles, ActiveNominationCount: v.ActiveNominationCount}
+		out = PublicPersonResponse{Person: out.Person, Nominations: []PublicPersonNomination{}}
+		seen := map[string]bool{}
 		for _, n := range v.Nominations {
-			if f.activeSource(ctx, tx, n.SourceMemberUID, n.SourceSpaceID, n.SourceNominationID) {
-				out.Nominations = append(out.Nominations, n)
+			active, err := f.activeSource(ctx, tx, n.SourceMemberUID, n.SourceSpaceID, n.SourceNominationID)
+			if err != nil {
+				return err
+			}
+			if active && !seen[n.SourceMemberUID] {
+				seen[n.SourceMemberUID] = true
+				out.Nominations = append(out.Nominations, PublicPersonNomination{ID: n.ID, Nominator: n.Nominator, Reason: n.Reason, Relationship: n.Relationship, Roles: n.Roles, StartedAt: n.StartedAt})
 			}
 		}
 		out.Person.ActiveNominationCount = len(out.Nominations)
@@ -215,7 +223,7 @@ func (f Facade) PublicMember(ctx context.Context, id string) (out PublicMemberRe
 	r := models4top7.PublicMemberRecord(id)
 	err = f.db.RunReadonlyTransaction(ctx, func(ctx context.Context, tx dal.ReadTransaction) error {
 		if err := tx.Get(ctx, r); err != nil {
-			return ErrNotFound
+			return publicReadError(err)
 		}
 		v := r.Data().(*models4top7.PublicMemberDbo)
 		if !v.Approved {
@@ -223,15 +231,20 @@ func (f Facade) PublicMember(ctx context.Context, id string) (out PublicMemberRe
 		}
 		mr := models4top7.MemberRecord(v.SourceMemberUID)
 		if err := tx.Get(ctx, mr); err != nil {
-			return ErrNotFound
+			return publicReadError(err)
 		}
 		m := mr.Data().(*models4top7.MemberDbo)
 		if !m.MembershipActive || !m.PaidUntil.After(f.now()) {
 			return ErrNotFound
 		}
 		out.Member = models4top7.PublicIdentity{ID: v.ID, DisplayName: v.DisplayName}
+		out = PublicMemberResponse{Member: out.Member, Seats: []models4top7.PublicSeat{}}
 		for _, s := range v.Seats {
-			if f.activeSource(ctx, tx, v.SourceMemberUID, m.BoundSpaceID, s.NominationID) {
+			active, err := f.activeSource(ctx, tx, v.SourceMemberUID, m.BoundSpaceID, s.NominationID)
+			if err != nil {
+				return err
+			}
+			if active {
 				out.Seats = append(out.Seats, s)
 			}
 		}
@@ -246,10 +259,14 @@ func (f Facade) PublicNomination(ctx context.Context, id string) (out PublicNomi
 	r := models4top7.PublicNominationRecord(id)
 	err = f.db.RunReadonlyTransaction(ctx, func(ctx context.Context, tx dal.ReadTransaction) error {
 		if err := tx.Get(ctx, r); err != nil {
-			return ErrNotFound
+			return publicReadError(err)
 		}
 		v := r.Data().(*models4top7.PublicNominationDbo)
-		if !v.Approved || !f.activeSource(ctx, tx, v.SourceMemberUID, v.SourceSpaceID, v.SourceNominationID) {
+		active, e := f.activeSource(ctx, tx, v.SourceMemberUID, v.SourceSpaceID, v.SourceNominationID)
+		if e != nil {
+			return e
+		}
+		if !v.Approved || !active {
 			return ErrNotFound
 		}
 		out.Nomination = PublicNomination{ID: v.ID, Recipient: v.Recipient, Nominator: v.Nominator, Reason: v.Reason, Relationship: v.Relationship, Roles: v.Roles, StartedAt: v.StartedAt}
@@ -257,45 +274,46 @@ func (f Facade) PublicNomination(ctx context.Context, id string) (out PublicNomi
 	})
 	return
 }
-func (f Facade) activeSource(ctx context.Context, tx dal.ReadTransaction, uid, spaceID, nominationID string) bool {
+func (f Facade) activeSource(ctx context.Context, tx dal.ReadTransaction, uid, spaceID, nominationID string) (bool, error) {
 	if !validID(uid) || !validID(spaceID) || !validID(nominationID) {
-		return false
+		return false, nil
 	}
 	mr := models4top7.MemberRecord(uid)
-	if tx.Get(ctx, mr) != nil {
-		return false
+	if err := tx.Get(ctx, mr); err != nil {
+		if record.IsNotFound(err) {
+			return false, nil
+		}
+		return false, err
 	}
 	m := mr.Data().(*models4top7.MemberDbo)
 	if !m.MembershipActive || !m.PaidUntil.After(f.now()) || m.BoundSpaceID != spaceID {
-		return false
+		return false, nil
 	}
-	found := false
-	for _, s := range m.Seats {
+	foundSeat := 0
+	for i, s := range m.Seats {
 		if s.NominationID == nominationID {
-			found = true
+			foundSeat = i + 1
 			break
 		}
 	}
-	if !found {
-		return false
+	if foundSeat == 0 {
+		return false, nil
 	}
 	nr := models4top7.NominationRecord(spaceID, nominationID)
-	if tx.Get(ctx, nr) != nil {
-		return false
+	if err := tx.Get(ctx, nr); err != nil {
+		if record.IsNotFound(err) {
+			return false, nil
+		}
+		return false, err
 	}
 	n := nr.Data().(*models4top7.NominationDbo)
-	return n.EndedAt == nil
+	return n.MemberUID == uid && n.SpaceID == spaceID && n.ID == nominationID && n.Seat == foundSeat && n.EndedAt == nil, nil
 }
-func (f Facade) public(ctx context.Context, r record.Record, ok func() bool) error {
-	return f.db.RunReadonlyTransaction(ctx, func(ctx context.Context, tx dal.ReadTransaction) error {
-		if err := tx.Get(ctx, r); err != nil {
-			return ErrNotFound
-		}
-		if !ok() {
-			return ErrNotFound
-		}
-		return nil
-	})
+func publicReadError(err error) error {
+	if record.IsNotFound(err) {
+		return ErrNotFound
+	}
+	return err
 }
 func getOptional(ctx context.Context, tx dal.ReadSession, r record.Record) error {
 	err := tx.Get(ctx, r)
@@ -326,3 +344,6 @@ func tags(v []string) []string {
 }
 
 func validID(v string) bool { return v != "" && len(v) <= 200 && !strings.ContainsAny(v, "/\\") }
+func nominationDTO(v models4top7.NominationDbo) Nomination {
+	return Nomination{ID: v.ID, ContactID: v.ContactID, DisplayName: v.DisplayName, Reason: v.Reason, Relationship: v.Relationship, Tags: v.Tags, CreatedAt: v.CreatedAt}
+}

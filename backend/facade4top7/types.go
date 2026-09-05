@@ -20,7 +20,7 @@ var (
 	ErrDuplicateContact   = errors.New("contact already occupies another seat")
 	ErrPhoneRequired      = errors.New("verified phone required")
 	ErrMembershipRequired = errors.New("active paid membership required")
-	ErrBoundToOtherSpace  = errors.New("Top 7 is bound to another Space")
+	ErrBoundToOtherSpace  = errors.New("top 7 is bound to another Space")
 	ErrInvalidRequest     = errors.New("invalid request")
 )
 
@@ -34,7 +34,7 @@ type Authenticator interface {
 }
 type Authorization interface {
 	AuthorizeSpace(context.Context, dal.ReadTransaction, string, string) error
-	AuthorizeContact(context.Context, dal.ReadTransaction, string, string) error
+	AuthorizeContact(context.Context, dal.ReadTransaction, string, string, string) error
 }
 type Eligibility struct {
 	CanNominate      bool       `json:"canNominate"`
@@ -44,8 +44,17 @@ type Eligibility struct {
 	PaidUntil        *time.Time `json:"paidUntil,omitempty"`
 }
 type Slot struct {
-	Seat       int                        `json:"seat"`
-	Nomination *models4top7.NominationDbo `json:"nomination,omitempty"`
+	Seat       int         `json:"seat"`
+	Nomination *Nomination `json:"nomination,omitempty"`
+}
+type Nomination struct {
+	ID           string    `json:"id"`
+	ContactID    string    `json:"contactID"`
+	DisplayName  string    `json:"displayName"`
+	Reason       string    `json:"reason"`
+	Relationship string    `json:"relationship,omitempty"`
+	Tags         []string  `json:"tags,omitempty"`
+	CreatedAt    time.Time `json:"createdAt"`
 }
 type Board struct {
 	Slots        [7]Slot     `json:"slots"`
@@ -68,8 +77,16 @@ type RemoveRequest struct {
 	ExpectedNominationID string `json:"expectedNominationID"`
 }
 type PublicPersonResponse struct {
-	Person      PublicPerson                         `json:"person"`
-	Nominations []models4top7.PublicPersonNomination `json:"nominations"`
+	Person      PublicPerson             `json:"person"`
+	Nominations []PublicPersonNomination `json:"nominations"`
+}
+type PublicPersonNomination struct {
+	ID           string                     `json:"id"`
+	Nominator    models4top7.PublicIdentity `json:"nominator"`
+	Reason       string                     `json:"reason"`
+	Relationship string                     `json:"relationship,omitempty"`
+	Roles        []string                   `json:"roles,omitempty"`
+	StartedAt    time.Time                  `json:"startedAt"`
 }
 type PublicPerson struct {
 	ID                    string   `json:"id"`

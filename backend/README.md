@@ -35,11 +35,18 @@ authentication adapter. There is no client entitlement override. Removal only
 requires authenticated ownership and remains available after expiry or loss of
 Space membership.
 
-Public reads use explicit approved projections below `/ext/top7/` and verify
+Nomination documents are not publicly published; Space members can read them
+under the shared Space rules, while no client can write them. Public reads use
+explicit approved projections below `/ext/top7/` and verify
 that their source nomination is still active and their source member is still
 eligible. Projection writes are intentionally absent from the public API;
 publication remains private by default until a consent-backed admin workflow is
 wired.
+
+The host contact adapter rejects a Contactius person linked to the nominator's
+own UID. Unlinked/manual aliases cannot be proven identical at this boundary;
+claim reconciliation and moderation must close that residual self-nomination
+path before broad public discovery.
 
 ## Adding a real port
 

@@ -24,14 +24,21 @@ func NewHTTPHandler(app facade4top7.Facade, auth facade4top7.Authenticator) http
 	m.HandleFunc("GET /v0/api4top7/public/people/{id}", h.person)
 	m.HandleFunc("GET /v0/api4top7/public/members/{id}", h.member)
 	m.HandleFunc("GET /v0/api4top7/public/nominations/{id}", h.nomination)
-	return m
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "private, no-store")
+		m.ServeHTTP(w, r)
+	})
 }
 func (h handler) user(r *http.Request) (facade4top7.AuthenticatedUser, error) {
 	v := strings.TrimSpace(r.Header.Get("Authorization"))
 	if !strings.HasPrefix(v, "Bearer ") {
 		return facade4top7.AuthenticatedUser{}, facade4top7.ErrUnauthorized
 	}
-	return h.auth.Authenticate(r.Context(), strings.TrimSpace(strings.TrimPrefix(v, "Bearer ")))
+	u, err := h.auth.Authenticate(r.Context(), strings.TrimSpace(strings.TrimPrefix(v, "Bearer ")))
+	if err != nil || u.UID == "" || u.Disabled {
+		return facade4top7.AuthenticatedUser{}, facade4top7.ErrUnauthorized
+	}
+	return u, nil
 }
 func (h handler) board(w http.ResponseWriter, r *http.Request) {
 	u, e := h.user(r)
@@ -55,6 +62,7 @@ func (h handler) nominate(w http.ResponseWriter, r *http.Request) {
 	}
 	v, e := h.app.Nominate(r.Context(), u, in)
 	if e == nil {
+		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
 		_ = json.NewEncoder(w).Encode(v)
 		return
@@ -90,9 +98,13 @@ func (h handler) nomination(w http.ResponseWriter, r *http.Request) {
 	respond(w, v, e)
 }
 func decode(r *http.Request, v any) error {
-	d := json.NewDecoder(io.LimitReader(r.Body, 64<<10))
+	d := json.NewDecoder(io.LimitReader(r.Body, (64<<10)+1))
 	d.DisallowUnknownFields()
 	if err := d.Decode(v); err != nil {
+		return facade4top7.ErrInvalidRequest
+	}
+	var extra any
+	if err := d.Decode(&extra); err != io.EOF {
 		return facade4top7.ErrInvalidRequest
 	}
 	return nil
