@@ -30,3 +30,4 @@ jobs:
     with:
       working-directory: "."
       targets: "lint test build"
+      extra-install-directory: landings

@@ -1,69 +1,45 @@
 ---
-/**
- * Thin wrapper over @sneat/astro's BaseLayout: it wires this landing's fonts,
- * tokens and (optional) consent-banner analytics, and injects the site identity
- * + per-locale chrome. The shared layout renders <head> (SeoHead: canonical,
- * hreflang cluster, OG/Twitter, JSON-LD), the Header, your page, and the Footer.
- *
- * Pages keep importing THIS file, so they don't change when the shared package
- * updates. Fonts and analytics stay here (a shared layout can't know your faces,
- * and a face without your locales' scripts is a silent, locale-specific bug).
- */
 import '../styles/tokens.css';
 import '../styles/global.css';
-import SharedLayout from '@sneat/astro/layouts/BaseLayout.astro';
+import { siteIdentity } from '../lib/site';
+import { env } from 'cloudflare:workers';
+import { serializeJsonLd } from '../../json-ld.js';
 import GoogleAnalytics from '../components/GoogleAnalytics.astro';
-import { i18n, localeHref, type LangCode } from '../i18n/languages';
-import { siteMeta, getChrome } from '../i18n/site';
-import { getCopy } from '../i18n/copy';
 
-// TODO(copy): set your GA4 Measurement ID. Look it up (or add a property) in
-// sneat-ops/data/ga-properties.json, keyed by this landing's domain. Inert until
-// you replace the placeholder — no tag loads and nothing is recorded.
-const GA_MEASUREMENT_ID = 'G-XXXXXXXXXX';
-
-interface Props {
-  /** Required: every page declares the language it is written in. */
-  locale: LangCode;
-  title?: string;
-  description?: string;
-  /** Path-relative OG image, e.g. "/og.png". */
-  image?: string;
-  /** Float the header over a photographic hero. */
-  transparentNav?: boolean;
-}
-
-const { locale, image = '/og.png', transparentNav = false } = Astro.props;
-const copy = getCopy(locale);
-const { title = copy.site.seoTitle, description = copy.site.seoDescription } = Astro.props;
+interface Props { title?: string; description?: string; noindex?: boolean; schema?: Record<string, unknown>; analyticsEvent?: 'landing_view' | 'public_profile_view' | 'nomination_view'; }
+const runtimeEnv = env as unknown as { TOP7_PRODUCT?: string; GA_MEASUREMENT_ID?: string };
+const site = siteIdentity(Astro.request, runtimeEnv.TOP7_PRODUCT);
+const canonical = new URL(Astro.url.pathname, site.origin).toString();
+const title = Astro.props.title ? `${Astro.props.title} · ${site.brand}` : site.brand;
+const description = Astro.props.description || site.description;
+const schema = Astro.props.schema || { '@context': 'https://schema.org', '@type': 'WebSite', name: site.brand, url: site.origin, description };
 ---
-
-<SharedLayout
-  i18n={i18n}
-  site={siteMeta}
-  chrome={getChrome(locale)}
-  locale={locale}
-  title={title}
-  description={description}
-  siteDescription={copy.site.seoDescription}
-  ogImage={image}
-  transparentNav={transparentNav}
-  langLabel={copy.langLabel}
->
-  <Fragment slot="head">
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    {/* Montserrat ships Latin + Cyrillic; check subsets before swapping (a face
-        without a script you ship fails silently in that locale only). */}
-    <link
-      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    {
-      GA_MEASUREMENT_ID !== 'G-XXXXXXXXXX' && (
-        <GoogleAnalytics id={GA_MEASUREMENT_ID} privacyHref={localeHref(locale, '/privacy')} />
-      )
-    }
-  </Fragment>
-  <slot />
-</SharedLayout>
+<!doctype html>
+<html lang="en" data-product={site.product}>
+  <head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    {Astro.props.noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} /><link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" /><meta property="og:site_name" content={site.brand} />
+    <meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" /><meta name="twitter:title" content={title} /><meta name="twitter:description" content={description} />
+    <script is:inline type="application/ld+json" set:html={serializeJsonLd(schema)} /><title>{title}</title>
+    {runtimeEnv.GA_MEASUREMENT_ID && <GoogleAnalytics id={runtimeEnv.GA_MEASUREMENT_ID} pageEvent={Astro.props.analyticsEvent} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label={`${site.brand} home`}><span class="brand-mark" aria-hidden="true">7</span><span>{site.brand}</span></a>
+      <nav aria-label="Primary navigation">
+        {site.product === 'mytop7' && <a href="/methodology">Why it means something</a>}
+        {site.product === 'mytop7' && <a class="button button-small" href="/app">Create your Top 7</a>}
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div><strong>{site.brand}</strong><span>{site.product === 'mytop7' ? 'Give credit where credit is due.' : 'Seven choices. Yours.'}</span></div>
+      <nav aria-label="Footer navigation">{site.product === 'mytop7' && <a href="/methodology">Methodology</a>}<a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://sneat.co">A Sneat product</a></nav>
+    </footer>
+  </body>
+</html>

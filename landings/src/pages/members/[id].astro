@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PublicUnavailable from '../../components/PublicUnavailable.astro';
+import { fetchPublic, isPublicMemberResponse, PublicApiError, type PublicMemberResponse } from '../../lib/public-api';
+let data: PublicMemberResponse | undefined; let error: 404 | 503 | undefined;
+try { data = await fetchPublic('members', Astro.params.id || '', isPublicMemberResponse); }
+catch (e) { error = e instanceof PublicApiError && e.status === 404 ? 404 : 503; Astro.response.status = error; }
+---
+<BaseLayout title={data ? `${data.member.displayName}’s Top 7` : 'Top 7 unavailable'} description={data ? `The professionals ${data.member.displayName} chose for their seven active MyTop7.team seats.` : undefined} noindex={!!error} analyticsEvent="public_profile_view">
+  {data ? <article class="member-page wrap"><header><p class="eyebrow">A member’s choices</p><h1>{data.member.displayName}’s Top 7</h1><p class="lede">Seven scarce seats for the people who made a professional difference.</p></header><ol class="public-seats">{[1,2,3,4,5,6,7].map((seat) => { const chosen = data.seats.find((item) => item.seat === seat); return <li class:list={{ empty: !chosen }}><span>{seat}</span>{chosen ? <div><h2><a href={`/people/${chosen.recipient.id}`}>{chosen.recipient.displayName}</a></h2><p>{chosen.reason}</p></div> : <div><h2>Unpublished seat</h2><p>No public nomination is shown for this seat.</p></div>}</li>})}</ol><aside class="profile-cta"><p>Who made the greatest professional difference to you?</p><a class="button" href="/app">Create your Top 7</a></aside></article> : <PublicUnavailable status={error || 503} />}
+</BaseLayout>
