@@ -35,10 +35,10 @@ See [Product and architecture](architecture.md) and [Implementation plan](implem
 ## Open Questions
 
 - How will existing Stripe purchases be bound to a Firebase UID rather than email alone? This is a launch dependency, not permission to grant client-controlled entitlements.
-- Who operates recipient consent/profile claims and public-content moderation? Until verified consent is recorded, nominations remain private.
+- Who operates recipient consent/profile claims and public-content moderation? Until verified consent is recorded, nominations are not publicly published. Existing Space members can read Space-owned records under the platform rules.
 - Phone verification proves control of a number, not unique human identity. Shared/recycled numbers, account merges and collusion require operational review.
 - Confirm tax treatment, renewal/cancellation wording and provider fees for EUR 7/year before collecting real payments.
-- Decide public historical-nomination visibility and retention after recipient erasure. MVP history remains private.
+- Decide public historical-nomination visibility and retention after recipient erasure. MVP history is Space-visible and not publicly published.
 - Which existing Space should onboarding suggest? MVP lets the member choose an existing Space; the account-wide seat guard prevents multiplication.
 
 ---
