@@ -30,6 +30,7 @@ func (f Facade) Board(ctx context.Context, u AuthenticatedUser, spaceID string) 
 		return out, ErrInvalidRequest
 	}
 	err = f.db.RunReadonlyTransaction(ctx, func(ctx context.Context, tx dal.ReadTransaction) error {
+		out = Board{}
 		if err := f.authorization.AuthorizeSpace(ctx, tx, u.UID, spaceID); err != nil {
 			return ErrForbidden
 		}
@@ -238,14 +239,14 @@ func (f Facade) PublicMember(ctx context.Context, id string) (out PublicMemberRe
 			return ErrNotFound
 		}
 		out.Member = models4top7.PublicIdentity{ID: v.ID, DisplayName: v.DisplayName}
-		out = PublicMemberResponse{Member: out.Member, Seats: []models4top7.PublicSeat{}}
+		out = PublicMemberResponse{Member: out.Member, Seats: []PublicMemberSeat{}}
 		for _, s := range v.Seats {
-			active, err := f.activeSource(ctx, tx, v.SourceMemberUID, m.BoundSpaceID, s.NominationID)
+			active, err := f.activeSource(ctx, tx, v.SourceMemberUID, m.BoundSpaceID, s.SourceNominationID)
 			if err != nil {
 				return err
 			}
 			if active {
-				out.Seats = append(out.Seats, s)
+				out.Seats = append(out.Seats, PublicMemberSeat{Seat: s.Seat, NominationID: s.NominationID, Recipient: s.Recipient, Reason: s.Reason, StartedAt: s.StartedAt})
 			}
 		}
 		return nil

@@ -65,7 +65,7 @@ func TestFirestoreEmulatorPublicHTTPAllowlist(t *testing.T) {
 	pmd.SourceMemberUID = uid
 	pmd.DisplayName = nominator.DisplayName
 	pmd.Approved = true
-	pmd.Seats = []models4top7.PublicSeat{{Seat: 1, NominationID: nom.ID, Recipient: recipient, Reason: "Public reason", StartedAt: nom.CreatedAt}}
+	pmd.Seats = []models4top7.PublicSeat{{Seat: 1, NominationID: publicNomID, SourceNominationID: nom.ID, Recipient: recipient, Reason: "Public reason", StartedAt: nom.CreatedAt}}
 	nominationProjection := models4top7.PublicNominationRecord(publicNomID)
 	pnd := nominationProjection.Data().(*models4top7.PublicNominationDbo)
 	pnd.ID = publicNomID
@@ -96,7 +96,7 @@ func TestFirestoreEmulatorPublicHTTPAllowlist(t *testing.T) {
 			t.Fatalf("%s status=%d body=%s", path, w.Code, w.Body.String())
 		}
 		body := w.Body.String()
-		for _, secret := range []string{uid, space, contact, "sourceMemberUID", "sourceSpaceID", "sourceNominationID"} {
+		for _, secret := range []string{uid, space, contact, nom.ID, "sourceMemberUID", "sourceSpaceID", "sourceNominationID"} {
 			if strings.Contains(body, secret) {
 				t.Fatalf("%s leaked %q: %s", path, secret, body)
 			}

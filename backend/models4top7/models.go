@@ -99,12 +99,13 @@ type PublicMemberDbo struct {
 	Approved        bool         `firestore:"approved"`
 }
 type PublicSeat struct {
-	Seat             int            `firestore:"seat" json:"seat"`
-	NominationID     string         `firestore:"nominationID" json:"nominationId"`
-	Recipient        PublicIdentity `firestore:"recipient" json:"recipient"`
-	Reason           string         `firestore:"reason" json:"reason"`
-	StartedAt        time.Time      `firestore:"startedAt" json:"startedAt"`
-	EligibilityUntil time.Time      `firestore:"eligibilityUntil" json:"-"`
+	Seat               int            `firestore:"seat" json:"seat"`
+	NominationID       string         `firestore:"nominationID" json:"nominationId"`
+	SourceNominationID string         `firestore:"sourceNominationID" json:"sourceNominationID"`
+	Recipient          PublicIdentity `firestore:"recipient" json:"recipient"`
+	Reason             string         `firestore:"reason" json:"reason"`
+	StartedAt          time.Time      `firestore:"startedAt" json:"startedAt"`
+	EligibilityUntil   time.Time      `firestore:"eligibilityUntil" json:"-"`
 }
 type PublicNominationDbo struct {
 	ID                 string         `firestore:"id"`

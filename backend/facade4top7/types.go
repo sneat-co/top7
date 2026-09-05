@@ -98,7 +98,14 @@ type PublicPerson struct {
 }
 type PublicMemberResponse struct {
 	Member models4top7.PublicIdentity `json:"member"`
-	Seats  []models4top7.PublicSeat   `json:"seats"`
+	Seats  []PublicMemberSeat         `json:"seats"`
+}
+type PublicMemberSeat struct {
+	Seat         int                        `json:"seat"`
+	NominationID string                     `json:"nominationId"`
+	Recipient    models4top7.PublicIdentity `json:"recipient"`
+	Reason       string                     `json:"reason"`
+	StartedAt    time.Time                  `json:"startedAt"`
 }
 type PublicNominationResponse struct {
 	Nomination PublicNomination `json:"nomination"`
