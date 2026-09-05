@@ -1,5 +1,9 @@
 # sneat-ext-template
 
+> **Project status:** The Top7 product effort is cancelled and its implementation
+> is parked. The rejected idea and reasoning are recorded in
+> [`spec/ideas/top7-platform.md`](spec/ideas/top7-platform.md).
+
 > **DEFAULT: a new extension's contract is created as `libs/<family>/` in
 > [`sneat-co/sneat-ext-contracts`](https://github.com/sneat-co/sneat-ext-contracts)
 > (see its README + the scaffold generator). A standalone `ext-<id>` contract
