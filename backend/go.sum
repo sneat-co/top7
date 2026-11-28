@@ -72,6 +72,8 @@ github.com/sneat-co/sneat-go-core v0.84.2 h1:zy+gt1bcMUPxtkF7uBQ6+xE8pJ60GA9ig4S
 github.com/sneat-co/sneat-go-core v0.84.2/go.mod h1:jKuBcssnI61Ya0wU/v2fjBIYY+woKwzmm5+/ePGnz4U=
 github.com/sneat-co/sneat-go-core v0.85.1 h1:16KdOw7NSAiq2JzkxooTzl2sBXG44he2/cmX3nRxJ6A=
 github.com/sneat-co/sneat-go-core v0.85.1/go.mod h1:yTJxCD1KHO3RTNu9buwr07BlesVGcw9Ur+gBAjKSnGw=
+github.com/sneat-co/sneat-go-core v0.85.2 h1:yEaX7jBJA+3zyGYycxne9GK1w21q5+pvf66i22sZgPE=
+github.com/sneat-co/sneat-go-core v0.85.2/go.mod h1:rmxXOpYy9MlU6wKV61q8KCx+Sb+nZKpgkmmQe4DClCY=
 github.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=
 github.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U=
 github.com/strongo/analytics v0.2.5 h1:wNobPTa5C9hQUembtVYEXHIGGBWO29H0iUhTicR9CEo=
@@ -96,6 +98,8 @@ github.com/strongo/validation v0.0.17 h1:xIYI58B+82ai7vBJc4wKpj2KLDFC9L/PpkzmSZH
 github.com/strongo/validation v0.0.17/go.mod h1:95QitYgp3A+Yq5p5dpylCgFi6nglCIkUcF8pC7Xh3qw=
 github.com/strongo/validation v0.0.18 h1:RlSCPsgAYaNU+jl4XDhbaQQn4fNoyNGIUd/fh5EcfXM=
 github.com/strongo/validation v0.0.18/go.mod h1:lyS4a8AddH+6xB7omJN6Ycx/oetqTkQD7vJvDQ71+EI=
+github.com/strongo/validation v0.0.19 h1:oUGIS2OAlHnl7cR8U5xJVZWYy8NYcfegTVy1dTGx50Y=
+github.com/strongo/validation v0.0.19/go.mod h1:lyS4a8AddH+6xB7omJN6Ycx/oetqTkQD7vJvDQ71+EI=
 go.uber.org/mock v0.6.0 h1:hyF9dfmbgIX5EfOdasqLsWD6xqpNZlXblLB/Dbnwv3Y=
 go.uber.org/mock v0.6.0/go.mod h1:KiVJ4BqZJaMj4svdfmHM0AUx4NJYO8ZNpPnZn1Z+BBU=
 golang.org/x/sys v0.30.0 h1:QjkSwP/36a20jFYWkSue1YwXzLmsV5Gfq7Eiy72C1uc=
