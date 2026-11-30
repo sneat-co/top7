@@ -408,13 +408,13 @@ importers:
         specifier: 0.27.53
         version: 0.27.53(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))
       '@sneat/extension-contactus-ui':
-        specifier: 0.14.20
+        specifier: ^0.14.20
         version: 0.14.20(02d329faa2f2434d6a9b83a8455c39fa)
       '@sneat/extension-template-contract':
         specifier: ^0.1.0
         version: 0.1.0(4be29d6104155481157fa01a5ef9ade5)
       '@sneat/random':
-        specifier: ^0.0.4
+        specifier: 0.0.4
         version: 0.0.4(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))
       '@sneat/space-components':
         specifier: 0.27.53
@@ -17029,8 +17029,8 @@ snapshots:
 
   caniuse-api@3.0.0:
     dependencies:
-      browserslist: 4.29.5
-      caniuse-lite: 1.0.30001823
+      browserslist: 4.29.6
+      caniuse-lite: 1.0.30001829
       lodash.memoize: 4.1.2
       lodash.uniq: 4.5.0
     optional: true
@@ -17290,13 +17290,13 @@ snapshots:
   css-tree@2.2.1:
     dependencies:
       mdn-data: 2.0.28
-      source-map-js: 1.2.2
+      source-map-js: 1.2.4
     optional: true
 
   css-tree@3.2.1:
     dependencies:
       mdn-data: 2.27.1
-      source-map-js: 1.2.2
+      source-map-js: 1.2.4
     optional: true
 
   css-what@7.0.0:
@@ -17308,7 +17308,7 @@ snapshots:
 
   cssnano-preset-default@7.0.17(postcss@8.5.34):
     dependencies:
-      browserslist: 4.29.5
+      browserslist: 4.29.6
       css-declaration-sorter: 7.4.0(postcss@8.5.34)
       cssnano-utils: 5.0.3(postcss@8.5.34)
       postcss: 8.5.34
@@ -19954,7 +19954,7 @@ snapshots:
   postcss-colormin@7.0.10(postcss@8.5.34):
     dependencies:
       '@colordx/core': 5.6.0
-      browserslist: 4.29.5
+      browserslist: 4.29.6
       caniuse-api: 3.0.0
       postcss: 8.5.34
       postcss-value-parser: 4.2.0
@@ -19962,7 +19962,7 @@ snapshots:
 
   postcss-convert-values@7.0.12(postcss@8.5.34):
     dependencies:
-      browserslist: 4.29.5
+      browserslist: 4.29.6
       postcss: 8.5.34
       postcss-value-parser: 4.2.0
     optional: true
@@ -20011,7 +20011,7 @@ snapshots:
 
   postcss-merge-rules@7.0.11(postcss@8.5.34):
     dependencies:
-      browserslist: 4.29.5
+      browserslist: 4.29.6
       caniuse-api: 3.0.0
       cssnano-utils: 5.0.3(postcss@8.5.34)
       postcss: 8.5.34
@@ -20034,7 +20034,7 @@ snapshots:
 
   postcss-minify-params@7.0.9(postcss@8.5.34):
     dependencies:
-      browserslist: 4.29.5
+      browserslist: 4.29.6
       cssnano-utils: 5.0.3(postcss@8.5.34)
       postcss: 8.5.34
       postcss-value-parser: 4.2.0
@@ -20042,7 +20042,7 @@ snapshots:
 
   postcss-minify-selectors@7.1.2(postcss@8.5.34):
     dependencies:
-      browserslist: 4.29.5
+      browserslist: 4.29.6
       caniuse-api: 3.0.0
       cssesc: 3.0.0
       postcss: 8.5.34
@@ -20107,7 +20107,7 @@ snapshots:
 
   postcss-normalize-unicode@7.0.9(postcss@8.5.34):
     dependencies:
-      browserslist: 4.29.5
+      browserslist: 4.29.6
       postcss: 8.5.34
       postcss-value-parser: 4.2.0
     optional: true
@@ -20133,7 +20133,7 @@ snapshots:
 
   postcss-reduce-initial@7.0.9(postcss@8.5.34):
     dependencies:
-      browserslist: 4.29.5
+      browserslist: 4.29.6
       caniuse-api: 3.0.0
       postcss: 8.5.34
     optional: true
@@ -21115,7 +21115,7 @@ snapshots:
 
   stylehacks@7.0.11(postcss@8.5.34):
     dependencies:
-      browserslist: 4.29.5
+      browserslist: 4.29.6
       postcss: 8.5.34
       postcss-selector-parser: 7.1.5
     optional: true
