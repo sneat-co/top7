@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/idea-specification
+format: https://specscore.org/idea-specification
 status: Rejected
 ---
 
@@ -77,3 +77,6 @@ Final founder decision: “Park both. I have bigger fishes to fry. Waste of time
 ## Lesson for future ideas
 
 Before design or implementation, compare the idea with the Backstage graveyard. State the real user problem, current substitute, immediate benefit to each participant, switching/participation cost, closest failed idea and what evidence differentiates the new proposal. Run a small falsifiable test before building. Do not treat an attractive homepage, enthusiastic founder reaction or accumulated implementation effort as validation.
+
+---
+*This document follows the https://specscore.org/idea-specification*
