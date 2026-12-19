@@ -1,11 +1,11 @@
 ---
-format: https://specscore.md/feature-specification
+format: https://specscore.org/feature-specification
 status: Deprecated
 ---
 
 # Feature: MyTop7.team scarce professional recognition
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/top7/spec/features/mytop7-mvp?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/top7/spec/features/mytop7-mvp?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/top7/spec/features/mytop7-mvp?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/top7/spec/features/mytop7-mvp?op=request-change) |
+> [SpecsCore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/top7/spec/features/mytop7-mvp?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/top7/spec/features/mytop7-mvp?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/top7/spec/features/mytop7-mvp?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/top7/spec/features/mytop7-mvp?op=request-change) |
 **Status:** Deprecated
 **Source Ideas:** —
 
@@ -46,4 +46,4 @@ See [Product and architecture](architecture.md), [Implementation plan](implement
 - Which existing Space should onboarding suggest? MVP lets the member choose an existing Space; the account-wide seat guard prevents multiplication.
 
 ---
-*This document follows the https://specscore.md/feature-specification*
+*This document follows the https://specscore.org/feature-specification*
